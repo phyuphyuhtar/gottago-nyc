@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GottaGo NYC | Find Public Restrooms Near You</title>
+<meta name="description" content="Find nearby public restrooms across New York City. Explore locations, opening hours, accessibility, changing stations and walking directions.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8FAF7">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="GottaGo NYC">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GottaGo NYC">
+<meta property="og:title" content="GottaGo NYC | Find Public Restrooms Near You">
+<meta property="og:description" content="Find nearby public restrooms across New York City. Explore locations, opening hours, accessibility, changing stations and walking directions.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GottaGo NYC | Find Public Restrooms Near You">
+<meta name="twitter:description" content="Find nearby public restrooms across New York City. Explore locations, opening hours, accessibility, changing stations and walking directions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 0 42 42'%3E%3Cpath d='M18 1.5C9 1.5 2 8.3 2 17.1 2 28.3 18 40.5 18 40.5s16-12.2 16-23.4C34 8.3 27 1.5 18 1.5z' fill='%23145C4B'/%3E%3Cpath d='M17.5 9.2a7.3 7.3 0 1 0 0 14.6h.8v4.4l2-1.3 2.2 1.3 2.3-1.3V16.5a7.3 7.3 0 0 0-7.3-7.3z' fill='%23fff'/%3E%3Ccircle cx='17.5' cy='16.5' r='2.7' fill='%23FFD473'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<!--
+  GottaGo NYC. Created by Phyu Phyu Htar.
+  This one file holds the whole website: styles first, then the page, then the code.
+  It needs one other file next to it, named exactly: restrooms.csv
+-->
+<style>
+/* ---------- 1. Design tokens (change the site colors here) ---------- */
+:root{
+  --green:#145C4B; --green-dark:#0E4538; --mint:#E2F3EA; --mint-line:#C4E2D3;
+  --yellow:#FFD473; --yellow-soft:#FFF3D3; --yellow-ink:#5F4500;
+  --bg:#F8FAF7; --card:#FFFFFF; --ink:#182723; --muted:#52635D;
+  --line:#DFE7E1; --line-strong:#7F9088; --red:#9B1C1C; --red-soft:#FBEAE8; --grey-soft:#EDF1EE;
+  --r-lg:22px; --r-md:16px; --r-sm:14px;
+  --shadow-1:0 1px 2px rgba(20,60,48,.06),0 4px 14px rgba(20,60,48,.05);
+  --shadow-2:0 2px 6px rgba(16,48,38,.12),0 12px 32px rgba(16,48,38,.14);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:ui-rounded,"SF Pro Rounded","Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+
+/* ---------- 2. Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--green);text-underline-offset:3px}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.skip{position:absolute;left:12px;top:-80px;z-index:3000;background:var(--green);color:#fff;padding:12px 18px;border-radius:var(--r-sm)}
+.skip:focus{top:12px}
+
+/* ---------- 3. Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;line-height:1.2;text-decoration:none;color:var(--ink);transition:background-color .15s,border-color .15s}
+.btn:hover{background:#F2F7F3;border-color:var(--mint-line)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-dark)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--green)}
+.btn.quiet:hover{background:var(--mint)}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;color:var(--ink);transition:background-color .15s;position:relative}
+.iconbtn:hover{background:var(--mint)}
+.iconbtn.boxed{border-color:var(--line);background:var(--card)}
+.heart[aria-pressed=true]{color:var(--green)}
+.heart[aria-pressed=true] .ic{fill:var(--green)}
+
+/* ---------- 4. App frame, phone first ---------- */
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-left:var(--safe-l);padding-right:var(--safe-r)}
+.topbar{display:flex;align-items:center;gap:2px;padding:calc(6px + var(--safe-t)) 10px 4px 16px;flex:none}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;min-width:0}
+.brand svg{width:32px;height:37px;flex:none}
+.brand h1{font:700 21px/1.1 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.brand p{font-size:13px;color:var(--muted);display:none}
+.count{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--yellow);color:var(--ink);font-size:12px;font-weight:700;line-height:18px;text-align:center}
+#btnSaved[aria-pressed=true]{background:var(--mint);color:var(--green)}
+#btnSaved[aria-pressed=true] .ic{fill:var(--green)}
+
+.controls{flex:none;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px;position:relative;z-index:20}
+.near{order:1;margin:0 16px;min-height:50px;font-size:17px;border-radius:var(--r-md)}
+.near .ic{width:21px;height:21px;color:var(--yellow)}
+.near[aria-busy=true]{pointer-events:none}
+.spin{width:19px;height:19px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:var(--yellow);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.search{order:2;margin:0 16px;position:relative}
+.field{display:flex;align-items:center;height:48px;background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-md);padding-left:14px;color:var(--muted)}
+.field:focus-within{outline:3px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.field input{flex:1;min-width:0;height:100%;border:0;background:transparent;padding:0 8px 0 10px;font-size:16px;color:var(--ink);outline:none;box-shadow:none;appearance:none}
+.field input::placeholder{color:var(--muted);opacity:1}
+.field input::-webkit-search-cancel-button{display:none}
+.suggest{position:absolute;left:0;right:0;top:54px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-2);max-height:min(380px,50vh);overflow:auto;padding:6px;overscroll-behavior:contain}
+.suggest .grp{padding:10px 10px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.suggest [role=option]{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 10px;border-radius:12px;cursor:pointer}
+.suggest [role=option] .ic{color:var(--green)}
+.suggest [role=option] b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.suggest [role=option] small{display:block;font-size:13px;color:var(--muted)}
+.suggest [aria-selected=true],.suggest [role=option]:hover{background:var(--mint)}
+.chips{order:3;display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:14.5px;font-weight:550;white-space:nowrap;flex:none;transition:background-color .15s,border-color .15s}
+.chip .ic{width:18px;height:18px;color:var(--green)}
+.chip:hover{border-color:var(--line-strong)}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.chip[aria-pressed=true] .ic{color:var(--yellow)}
+.chip .n{background:var(--yellow);color:var(--ink);border-radius:9px;min-width:18px;padding:0 5px;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+
+.notice{flex:none;margin:0 16px 10px;padding:12px 6px 12px 14px;background:var(--yellow-soft);border:1px solid #F0DDA8;border-radius:var(--r-sm);display:flex;gap:10px;font-size:14.5px;line-height:1.4;position:relative;z-index:10}
+.notice>.ic{margin-top:1px;color:var(--yellow-ink)}
+.notice .body{flex:1;min-width:0}
+.notice b{display:block}
+.notice .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.notice .btn{font-size:14px;padding:0 13px}
+.notice .iconbtn{margin:-8px 0}
+
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.mapwrap{flex:1;min-height:0;position:relative;isolation:isolate;background:#E8EEE9}
+#map{position:absolute;inset:0;background:#E8EEE9}
+
+/* ---------- 5. Results panel ---------- */
+.sheet,.details{background:var(--bg);border-radius:var(--r-lg) var(--r-lg) 0 0;margin-top:-20px;position:relative;z-index:5;box-shadow:0 -1px 0 var(--line),0 -8px 28px rgba(16,48,38,.10);display:flex;flex-direction:column;min-height:0}
+.sheet{flex:0 0 46%;transition:flex-basis .28s cubic-bezier(.3,.8,.3,1)}
+.app[data-sheet=peek] .sheet{flex-basis:calc(98px + var(--safe-b))}
+.app[data-sheet=peek] .scroll{visibility:hidden}
+.app[data-view=list] .mapwrap{display:none}
+.app[data-view=list] .sheet{flex:1 1 auto;margin-top:0;border-radius:0;box-shadow:0 -1px 0 var(--line)}
+.app[data-view=list] .grab{display:none}
+.app[data-view=list] .sheethead{padding-top:12px}
+.grab{display:block;width:100%;height:28px;border:0;background:transparent;padding:0;flex:none;touch-action:none;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.grab{position:relative}
+.grab::after{content:"";position:absolute;left:0;right:0;top:-16px;height:44px}
+.grab::before{content:"";position:relative;display:block;width:40px;height:5px;border-radius:3px;background:#A9B7B0;margin:0 auto}
+.sheethead{flex:none;display:flex;align-items:center;gap:10px;padding:0 16px 10px;touch-action:none}
+.sheethead .t{flex:1;min-width:0}
+.sheethead h2{font:700 18px/1.25 var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheethead p{font-size:13.5px;color:var(--muted);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;flex:none;background:#E4EBE6;border-radius:var(--r-sm);padding:0}
+.seg button{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border:3px solid #E4EBE6;border-radius:var(--r-sm);background:transparent;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button .ic{width:17px;height:17px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--green);background-clip:padding-box}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(20px + var(--safe-b));-webkit-overflow-scrolling:touch}
+.listbar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13.5px;color:var(--muted)}
+.listbar p{flex:1 1 220px}
+.listbar .btn{font-size:14px;padding:0 12px;margin-right:-8px}
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 14px 12px;box-shadow:var(--shadow-1);position:relative;overflow-wrap:anywhere;scroll-margin:8px}
+.card.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green),var(--shadow-1)}
+.card.best{border-color:var(--mint-line);background:linear-gradient(var(--mint),var(--mint)) top/100% 42px no-repeat var(--card);padding-top:52px}
+.card.best.sel{border-color:var(--green)}
+.best-tag{position:absolute;left:14px;top:9px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px;color:var(--green-dark);line-height:24px}
+.best-tag .ic{width:18px;height:18px}
+.card .top{display:flex;gap:8px;align-items:flex-start}
+.card .top>div{flex:1;min-width:0}
+.card h3{font:650 17px/1.28 var(--display);letter-spacing:-.005em}
+.card .where{font-size:14px;color:var(--muted);margin-top:2px}
+.card .where strong{color:var(--ink);font-weight:700}
+.card .heart{margin:-8px -8px 0 0}
+.status{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 7px;border-radius:14px;font-size:14px;font-weight:600;line-height:1.35}
+.status .ic{width:17px;height:17px;stroke-width:2.1}
+.s-open{background:var(--mint);color:#0F4E3F}
+.s-maybe{background:var(--yellow-soft);color:var(--yellow-ink)}
+.s-closed{background:var(--grey-soft);color:#43524C}
+.s-out{background:var(--red-soft);color:var(--red)}
+.card .status{margin-top:9px}
+.hoursline{font-size:14px;color:var(--ink);margin-top:7px}
+.facts{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.facts li{display:flex;align-items:center;gap:6px}
+.facts .ic{width:17px;height:17px;color:var(--green)}
+.facts .no .ic{color:var(--red)}
+.warn{display:flex;gap:8px;align-items:flex-start;margin-top:9px;padding:7px 10px;border-radius:12px;background:var(--yellow-soft);color:var(--yellow-ink);font-size:14px;font-weight:600;line-height:1.35}
+.warn .ic{width:18px;height:18px;margin-top:0}
+.card .acts{display:flex;gap:8px;margin-top:12px}
+.card .acts .btn{flex:1;padding:0 10px}
+.more{width:100%;margin-top:14px}
+.empty{text-align:center;padding:26px 12px 30px;max-width:340px;margin:0 auto}
+.empty .ring{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--mint);color:var(--green);margin:0 auto 14px}
+.empty .ring .ic{width:27px;height:27px}
+.empty h3{font:700 18px/1.3 var(--display)}
+.empty p{color:var(--muted);font-size:15px;margin:6px 0 16px}
+.empty .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sk{height:148px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);padding:16px}
+.sk i{display:block;height:13px;border-radius:7px;background:#E5ECE7;margin-bottom:13px;animation:pulse 1.5s ease-in-out infinite}
+.sk i:nth-child(1){width:62%;height:17px}.sk i:nth-child(2){width:40%}.sk i:nth-child(3){width:78%}.sk i:nth-child(4){width:52%;margin:0}
+@keyframes pulse{50%{opacity:.45}}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);line-height:1.5}
+.foot button{border:0;background:none;padding:10px 0;color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:13.5px;min-height:44px}
+
+/* ---------- 6. Restroom details ---------- */
+.details{flex:0 0 62%}
+.app.has-details .sheet{display:none}
+.app.has-details[data-view=list] .details{flex:1 1 auto;margin-top:0;border-radius:0}
+.dhead{flex:none;display:flex;gap:8px;align-items:flex-start;padding:16px 10px 10px 16px;border-bottom:1px solid var(--line)}
+.dhead>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.dhead h2{font:700 20px/1.25 var(--display);letter-spacing:-.01em}
+.dhead h2:focus-visible{border-radius:6px}
+.dhead p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.dhead p strong{color:var(--ink)}
+.dhead .iconbtn{margin-top:-6px}
+.dbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(24px + var(--safe-b));overflow-wrap:anywhere}
+.dbody .dacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.dbody .dacts .btn{padding:0 10px;font-size:14.5px}
+.dbody h3{font:700 16px/1.3 var(--display);margin:20px 0 8px}
+.pub{white-space:pre-line;font-size:15px}
+.week{width:100%;border-collapse:collapse;font-size:15px}
+.week th{text-align:left;font-weight:400;padding:5px 10px 5px 0;color:var(--muted);width:42%}
+.week td{padding:5px 0}
+.week .today th,.week .today td{font-weight:700;color:var(--ink)}
+.fine{font-size:13.5px;color:var(--muted);margin-top:8px}
+.kv>div{display:grid;grid-template-columns:42% 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.kv>div:first-child{border-top:0;padding-top:2px}
+.kv dt{color:var(--muted)}
+.kv dd.na{color:var(--muted)}
+
+/* ---------- 7. Map ---------- */
+.leaflet-container{font:inherit}
+.leaflet-tile-pane{filter:saturate(.72) brightness(1.03)}
+.leaflet-container .leaflet-control-attribution{font-size:11.5px;line-height:1.5;background:rgba(255,255,255,.92);color:#33433D;padding:1px 7px;border-radius:8px 0 0 0}
+.leaflet-container .leaflet-control-attribution a{color:var(--green);text-decoration:underline}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:1px solid var(--line)!important;border-radius:var(--r-sm);box-shadow:var(--shadow-1);overflow:hidden;background-clip:padding-box}
+.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px;height:44px;line-height:42px;font-size:22px;color:var(--ink);border-bottom-color:var(--line)}
+.leaflet-bar a:hover{background:var(--mint)}
+.leaflet-bar a:focus-visible{outline-offset:-3px}
+.leaflet-bar a.leaflet-disabled{color:#94A29C;background:#F4F7F4}
+.mk{display:grid;place-items:center;background:none;border:0}
+.mk span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 5px rgba(10,40,30,.38);color:#fff;background:var(--green);transition:transform .15s}
+.mk:hover span{transform:scale(1.12)}
+.mk .ic{width:16px;height:16px;stroke-width:2.8}
+.mk.maybe span{background:#fff;color:var(--green);border-color:var(--green)}
+.mk.closed span{background:#6C7B75}
+.mk.out span{background:#fff;color:var(--red);border-color:#C9A5A2}
+.cl{display:grid;place-items:center;background:none}
+.cl span{display:grid;place-items:center;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;border:3px solid #fff;box-shadow:0 0 0 5px rgba(20,92,75,.18),0 2px 8px rgba(10,40,30,.28);width:38px;height:38px}
+.cl.m span{width:40px;height:40px}.cl.l span{width:46px;height:46px;font-size:15px}
+.selpin{filter:drop-shadow(0 3px 5px rgba(10,40,30,.4))}
+.selpin svg{display:block;width:46px;height:54px}
+.me{display:grid;place-items:center}
+.me span{width:20px;height:20px;border-radius:50%;background:#1D6FE0;border:3.5px solid #fff;box-shadow:0 0 0 6px rgba(29,111,224,.2),0 1px 5px rgba(0,0,0,.35)}
+.spot svg{display:block}
+.leaflet-popup-content-wrapper{border-radius:var(--r-sm);box-shadow:var(--shadow-2);color:var(--ink)}
+.leaflet-popup-content{margin:10px 14px;font:400 14px/1.35 var(--font);max-width:210px}
+.leaflet-popup-content b{display:block;font-weight:650;font-size:14.5px}
+.fab{position:absolute;right:10px;bottom:52px;z-index:900;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--green);box-shadow:var(--shadow-2);display:grid;place-items:center;padding:0}
+.fab:hover{background:var(--mint)}
+.pill{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:900;white-space:nowrap;border-radius:22px;box-shadow:var(--shadow-2);color:var(--green)}
+.pickbar{position:absolute;left:10px;right:66px;top:10px;z-index:950;background:var(--ink);color:#fff;border-radius:var(--r-sm);padding:6px 6px 6px 14px;display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;box-shadow:var(--shadow-2)}
+.pickbar span{flex:1}
+.pickbar .btn{background:#fff}
+.picking #map{cursor:crosshair}
+.picking .leaflet-marker-pane{opacity:.45}
+.picking .leaflet-marker-pane *{pointer-events:none!important}
+.mapmsg{position:absolute;left:12px;right:66px;bottom:52px;z-index:850;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;font-size:14px;box-shadow:var(--shadow-1);max-width:340px}
+.mapwrap .leaflet-bottom{padding-bottom:20px}
+
+/* ---------- 8. Dialogs and messages ---------- */
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);border-radius:var(--r-lg);width:min(560px,calc(100vw - 24px));max-height:min(86vh,820px);max-height:min(86dvh,820px);box-shadow:var(--shadow-2);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(14,38,31,.5)}
+.dlghead{display:flex;align-items:center;gap:10px;padding:12px 10px 10px 20px;border-bottom:1px solid var(--line);flex:none}
+.dlghead h2{flex:1;font:700 20px/1.2 var(--display)}
+.dlgbody{overflow-y:auto;padding:16px 20px 22px;overscroll-behavior:contain}
+.dlgbody h3{font:700 16.5px/1.3 var(--display);margin:22px 0 6px}
+.dlgbody h3:first-child{margin-top:0}
+.dlgbody p,.dlgbody li{font-size:15.5px;line-height:1.5;color:#31423C}
+.dlgbody p+p{margin-top:8px}
+.dlgbody ul.b{padding-left:20px;list-style:disc}
+.dlgbody ul.b li+li{margin-top:5px}
+.dlgbody a{overflow-wrap:anywhere}
+.legend li{display:flex;align-items:center;gap:12px;padding:4px 0}
+.legend .mk{width:34px;height:34px;flex:none}
+.dlgfoot{display:flex;gap:10px;padding:12px 20px calc(12px + var(--safe-b));border-top:1px solid var(--line);flex:none;background:var(--card)}
+.dlgfoot .btn{flex:1}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.wrapchips+h3{margin-top:20px}
+.copybox{width:100%;min-height:48px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:0 12px;font-size:16px;background:var(--card);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r-sm);font-size:15px;font-weight:600;z-index:4000;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 9. Very small phones ---------- */
+@media (max-width:379px){
+  .seg button{padding:0 9px}
+  .brand h1{font-size:19px}
+}
+/* Phone held sideways: put map and list next to each other */
+@media (max-width:899px) and (max-height:480px) and (orientation:landscape){
+  .controls{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:0}
+  .near{flex:none;font-size:15px;margin-right:0;min-height:48px}.search{flex:1;margin:0 0 0 10px;min-width:180px}.chips{flex:1 1 34%;padding-left:10px;min-width:0}
+  .stage{flex-direction:row}
+  .sheet,.app[data-sheet=peek] .sheet,.details{flex:0 0 50%;margin-top:0;border-radius:0}
+  .app[data-sheet=peek] .scroll{visibility:visible}
+  .grab{display:none}.sheethead{padding-top:10px}
+  .mapwrap .leaflet-bottom{padding-bottom:0}
+}
+
+/* ---------- 10. Tablet and desktop: split screen ---------- */
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+  .topbar{padding:18px 14px 8px 22px}
+  .brand svg{width:40px;height:46px}
+  .brand h1{font-size:24px}.brand p{display:block;margin-top:3px}
+  .controls{gap:10px;padding:8px 0 12px}
+  .search{order:1;margin:0 22px}.near{order:2;margin:0 22px}.chips{order:3;padding:2px 22px;flex-wrap:wrap}
+  .chips{gap:7px}.chips .chip{padding:0 11px;font-size:14px;gap:6px}
+  .notice{margin:0 22px 12px}
+  .stage{display:contents}
+  .mapwrap{grid-column:2;grid-row:1/5;border-left:1px solid var(--line)}
+  .app[data-view=list] .mapwrap{display:block}
+  .sheet,.app[data-sheet=peek] .sheet,.app[data-view=list] .sheet,.app.has-details .sheet{display:flex;grid-column:1;grid-row:4;flex:none;margin:0;border-radius:0;box-shadow:0 -1px 0 var(--line)}
+  .app[data-sheet=peek] .scroll{visibility:visible}
+  .grab,.seg{display:none}
+  .sheethead{padding:14px 22px 8px;touch-action:auto}
+  .sheethead h2{font-size:19px}
+  .scroll{padding:0 22px 20px}
+  .card{cursor:default}
+  .details,.app.has-details[data-view=list] .details{grid-column:2;grid-row:1/5;align-self:start;justify-self:start;width:min(384px,calc(100% - 90px));max-height:calc(100dvh - 72px);margin:18px;border-radius:var(--r-lg);box-shadow:var(--shadow-2);border:1px solid var(--line)}
+  .dhead{padding:18px 12px 12px 20px}.dbody{padding:16px 20px 22px}
+  .fab{right:14px;bottom:40px}
+  .mapmsg{bottom:20px}
+  .pill{top:18px}
+  .app.has-details .pill{left:auto;right:80px;transform:none}
+  .pickbar{left:18px;right:auto;top:18px;min-width:380px}
+  .mapwrap .leaflet-bottom{padding-bottom:0}
+  .mapwrap .leaflet-top.leaflet-right{margin:8px 4px 0 0}
+  .scroll,.dbody,.dlgbody{scrollbar-width:thin;scrollbar-color:#B9C7C0 transparent}
+}
+@media (min-width:900px) and (max-width:1099px){.app{grid-template-columns:380px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (forced-colors:active){.chip[aria-pressed=true],.seg button[aria-pressed=true]{outline:2px solid Highlight}}
+</style>
+</head>
+<body>
+<a class="skip" href="#list">Skip to restroom results</a>
+
+<!-- Icon set (original outline icons, used across the page) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-locate" viewBox="0 0 24 24"><path d="M20.5 3.5 3.8 10.4l7 2.8 2.8 7z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.9 4.9"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2S3.8 15.4 3.8 9.4A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.2 2.4C20.2 15.4 12 20.2 12 20.2z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 11.2v5M12 7.8v.1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.7 4.6 4.5L19 7.3"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><path d="M8.6 9.2a3.5 3.5 0 1 1 5.3 3c-1.2.7-1.9 1.3-1.9 2.7M12 18.7v.1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.2 6.5h.1M4.2 12h.1M4.2 17.5h.1"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3.5 6.5 5.7-2.3 5.6 2.3 5.7-2.3v13.3l-5.7 2.3-5.6-2.3-5.7 2.3zM9.2 4.2v13.3M14.8 6.5v13.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.5h9M18 7.5h2M4 16.5h2M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.3"/><circle cx="8.5" cy="16.5" r="2.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.3V12l3.2 2"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="10.5" cy="4.2" r="1.5"/><path d="M10.5 8v6h5.2l2.3 5h2M10.5 10.5h4.5M7.7 11.4a5 5 0 1 0 6.9 6.3"/></symbol>
+  <symbol id="i-baby" viewBox="0 0 24 24"><path d="M3.5 17.5h17M5.5 17.5v3M18.5 17.5v3"/><circle cx="7" cy="12.3" r="2.2"/><path d="M10.5 13.8h6.3a2.2 2.2 0 0 0 0-4.4h-1.3"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="5.5" r="2"/><circle cx="16" cy="5.5" r="2"/><path d="M8 10v10M5.5 10.5h5M16 10v5M16 20v-5M13.5 15h5L16 9.8z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6.2 6.6 6.2 10.9a6.2 6.2 0 0 1-12.4 0C5.8 10.1 12 3.5 12 3.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-8M12 16.5l3-2.5"/><path d="M12 3a5.2 5.2 0 0 1 5 6.5A4 4 0 0 1 15.5 17h-7A4 4 0 0 1 7 9.5 5.2 5.2 0 0 1 12 3z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.8 4.8v13.4C7 17.9 10 18.5 12 20c2-1.5 5-2.1 8.2-1.8V4.8C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="13.5" rx="3.5"/><path d="M5.5 11h13M9 14.2h.1M15 14.2h.1M8.5 17 6.5 20.5M15.5 17l2 3.5"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><path d="M5 20.5v-15a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v15M3.5 20.5h17M9 8h1.5M13.5 8H15M9 12h1.5M13.5 12H15M10 20.5v-4h4v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.7 8-8M16 7.7l2.5 2.5M13.7 10l1.8 1.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.9 19.5h18.2zM12 10v4.3M12 16.9v.1"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.3" r="1.6"/><path d="m9 21 2.3-6-2-2.5L10.5 8l3 1.5 1.5 2.5 2.5.7M10.5 8 7.5 9.7 7 13M11.8 15l3 2.2 1 3.8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5v-11M8 7.2l4-3.9 4 3.9M7 11H5.5v9.5h13V11H17"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.2s7-6.2 7-11.4a7 7 0 0 0-14 0c0 5.2 7 11.4 7 11.4z"/><circle cx="12" cy="9.8" r="2.4"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.8a4 4 0 0 1 5-1.5l-2.7 2.7 1.2 1.9 2.3-.4a4 4 0 0 1-5.5 3.6l-6.9 6.9a2 2 0 0 1-2.9-2.9l6.9-6.9a4 4 0 0 1 2.6-3.4z"/></symbol>
+</svg>
+
+<div class="app" id="app" data-view="map" data-sheet="half">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 36 42" aria-hidden="true" focusable="false">
+        <path d="M18 1.5C9 1.5 2 8.3 2 17.1 2 28.3 18 40.5 18 40.5s16-12.2 16-23.4C34 8.3 27 1.5 18 1.5z" fill="#145C4B"/>
+        <path d="M17.5 9.2a7.3 7.3 0 1 0 0 14.6h.8v4.4l2-1.3 2.2 1.3 2.3-1.3V16.5a7.3 7.3 0 0 0-7.3-7.3z" fill="#fff"/>
+        <circle cx="17.5" cy="16.5" r="2.7" fill="#FFD473"/>
+      </svg>
+      <div><h1>GottaGo NYC</h1><p>When you gotta go, we’ve got you.</p></div>
+    </div>
+    <button class="iconbtn" id="btnSaved" type="button" aria-pressed="false" aria-label="Saved places"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span class="count" id="savedCount" hidden></span></button>
+    <button class="iconbtn" id="btnAbout" type="button" aria-label="About and privacy"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button>
+  </header>
+
+  <section class="controls" aria-label="Find a restroom">
+    <button class="btn primary near" id="btnNear" type="button"><span id="nearIcon" style="display:contents"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg></span><span id="nearText">Find a restroom near me</span></button>
+    <div class="search" role="search">
+      <div class="field">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="q" type="search" role="combobox" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search a place, ZIP or neighborhood" aria-label="Search a place, ZIP or neighborhood" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+        <button class="iconbtn" id="qClear" type="button" aria-label="Clear search" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="suggest" id="suggest" role="listbox" aria-label="Search suggestions" hidden></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Quick filters"></div>
+  </section>
+
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <main class="stage">
+    <div class="mapwrap" id="mapwrap">
+      <div id="map" role="region" aria-label="Map of public restrooms"></div>
+      <button class="btn pill" id="btnArea" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search this area</button>
+      <div class="pickbar" id="pickbar" hidden><span id="pickText" role="status">Tap the map where you are</span><button class="btn" id="pickCancel" type="button">Cancel</button></div>
+      <div class="mapmsg" id="mapmsg" role="status" hidden></div>
+      <button class="fab" id="btnCenter" type="button" aria-label="Center the map on my location"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></button>
+    </div>
+
+    <section class="sheet" id="sheet" aria-labelledby="resTitle">
+      <button class="grab" id="grab" type="button" aria-expanded="true" aria-controls="scroll" aria-label="Collapse or expand results"></button>
+      <div class="sheethead" id="sheethead">
+        <div class="t"><h2 id="resTitle">Loading restrooms</h2><p id="resSub">Reading the city’s list</p></div>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="viewMap" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Map</button>
+          <button type="button" id="viewList" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+        </div>
+      </div>
+      <div class="scroll" id="scroll" tabindex="-1">
+        <div class="listbar">
+          <p id="rules">Hours are based on published schedules. Actual availability may vary.</p>
+          <button class="btn quiet" id="btnReset" type="button" hidden>Reset search and filters</button>
+          <button class="btn quiet" id="btnClearSaved" type="button" hidden>Clear saved places</button>
+        </div>
+        <ul class="cards" id="list" tabindex="-1" aria-label="Restroom results">
+          <li class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i></li>
+          <li class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i></li>
+          <li class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i></li>
+        </ul>
+        <div class="empty" id="empty" hidden></div>
+        <button class="btn more" id="btnMore" type="button" hidden>Show more restrooms</button>
+        <footer class="foot">
+          <p id="fresh">Data from <a href="https://data.cityofnewyork.us/Facilities-and-Structures/Public-Restrooms/i7jb-7jku" target="_blank" rel="noopener">NYC Open Data</a></p>
+          <p>Independent project, not a city government website.</p>
+          <button type="button" id="btnAbout2">About and privacy</button>
+          <p>Created by Phyu Phyu Htar</p>
+        </footer>
+      </div>
+    </section>
+
+    <section class="details" id="details" aria-labelledby="dName" hidden></section>
+  </main>
+</div>
+
+<!-- Filters -->
+<dialog id="dlgFilters" aria-labelledby="fTitle">
+  <div class="dlghead"><h2 id="fTitle">Filters</h2><button class="iconbtn" type="button" data-close aria-label="Close filters"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlgbody">
+    <h3 id="fgA">What you need</h3><div class="wrapchips" id="fNeeds" role="group" aria-labelledby="fgA"></div>
+    <h3 id="fgB">Borough</h3><div class="wrapchips" id="fBoro" role="group" aria-labelledby="fgB"></div>
+    <h3 id="fgC">Type of place</h3><div class="wrapchips" id="fType" role="group" aria-labelledby="fgC"></div>
+    <p class="fine" style="margin-top:18px">Filters only match what the city has confirmed. Places with missing information are left out of that filter, not counted as a yes.</p>
+  </div>
+  <div class="dlgfoot"><button class="btn" id="fReset" type="button">Reset filters</button><button class="btn primary" id="fDone" type="button" data-close>Show results</button></div>
+</dialog>
+
+<!-- About and privacy -->
+<dialog id="dlgAbout" aria-labelledby="aTitle">
+  <div class="dlghead"><h2 id="aTitle">About GottaGo NYC</h2><button class="iconbtn" type="button" data-close aria-label="Close about"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlgbody">
+    <h3>What it does</h3>
+    <p>GottaGo NYC helps you find a public restroom in the five boroughs, see its published hours and get walking directions.</p>
+    <h3>How to use it</h3>
+    <ul class="b">
+      <li>Tap “Find a restroom near me” and allow location, or search a neighborhood, ZIP code or landmark.</li>
+      <li>Tap a marker or a card for details, then tap Directions.</li>
+      <li>Tap the heart to keep a place in your saved list.</li>
+    </ul>
+    <h3>What the markers mean</h3>
+    <ul class="legend" id="legend"></ul>
+    <h3>Where the data comes from</h3>
+    <p>Restrooms come from the official <a href="https://data.cityofnewyork.us/Facilities-and-Structures/Public-Restrooms/i7jb-7jku" target="_blank" rel="noopener">Public Restrooms dataset on NYC Open Data</a>. Neighborhood, ZIP and borough locations also come from NYC Open Data.</p>
+    <p id="freshLong"></p>
+    <h3>What to keep in mind</h3>
+    <ul class="b">
+      <li>“Scheduled open” means the published hours say it should be open. This site cannot see whether a door is unlocked right now.</li>
+      <li>Cleaning, repairs, weather, staffing and holidays can close a restroom without notice.</li>
+      <li>Many parks are listed as “8am-4pm, Open later seasonally”. After 4 PM the site says to check seasonal hours, because the city does not publish the later closing time.</li>
+      <li>Distances are straight lines, so the real walk is longer.</li>
+      <li>The city’s list has no street addresses, and some entries are missing details.</li>
+    </ul>
+    <h3>Your location</h3>
+    <p>Your browser asks before sharing your location, and only after you tap the button. It is used once, on your device, to sort the list. It is not saved, tracked or added to links you share. To change your choice later, use your browser’s site settings.</p>
+    <h3>Saved places</h3>
+    <p>Saved places are stored only in this browser on this device. Clearing your browser data removes them. There is no account and there are no advertising, analytics or tracking cookies.</p>
+    <h3>Other services this site uses</h3>
+    <ul class="b">
+      <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> supplies the map pictures (map data © OpenStreetMap contributors). It receives your internet address and which part of the map you are viewing.</li>
+      <li><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>, the free map software, loads from jsDelivr, or from unpkg as a backup.</li>
+      <li>NYC Open Data is checked for a newer restroom list.</li>
+      <li>Google Maps or Apple Maps opens only when you tap a directions button. It receives the restroom’s location and follows its own privacy policy.</li>
+      <li>Cloudflare hosts the site and handles normal web requests.</li>
+    </ul>
+    <h3>Who made it</h3>
+    <p>This is an independent project. It is not an official New York City government website. Created by Phyu Phyu Htar.</p>
+  </div>
+</dialog>
+
+<!-- Confirm clearing saved places -->
+<dialog id="dlgClear" aria-labelledby="cTitle" style="max-width:400px">
+  <div class="dlghead"><h2 id="cTitle">Clear all saved places?</h2></div>
+  <div class="dlgbody"><p>This removes every place you saved in this browser. It cannot be undone.</p></div>
+  <div class="dlgfoot"><button class="btn" type="button" data-close>Keep them</button><button class="btn danger" id="clearYes" type="button">Clear all</button></div>
+</dialog>
+
+<!-- Manual copy, used only if the browser blocks sharing and copying -->
+<dialog id="dlgCopy" aria-labelledby="pTitle" style="max-width:440px">
+  <div class="dlghead"><h2 id="pTitle">Copy this link</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlgbody"><p>Select the link and copy it to share this restroom.</p><input class="copybox" id="copyBox" type="text" readonly aria-label="Link to this restroom"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+<noscript><p style="position:fixed;inset:auto 16px 16px;background:#fff;padding:16px;border-radius:14px;z-index:9999">GottaGo NYC needs JavaScript. Turn it on in your browser settings, or see the city’s list at data.cityofnewyork.us.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+/* Official NYC Open Data, stored in a compact form so search works with no paid service.
+   Borough outlines: dataset gthc-hcne (simplified). Neighborhood centers: 2020 Neighborhood
+   Tabulation Areas, dataset 9nt8-h7nd. ZIP centers: dataset pri4-ifjk. Landmarks: Points of
+   Interest, dataset t95h-5fsr. */
+const GEO_BOROUGHS="S:6483,2178 6450,2283 6303,2270 6288,2320 6269,2265 5998,2478 5296,1638 5347,1594 5407,1720 5466,1682 5423,1577 5371,1587 5193,1152 5100,1048 5119,924 5033,824 4961,528 5077,444 5161,494 5200,602 5370,546 5431,520 5524,636 5584,880 5893,954 5980,1027 6083,972 6304,992 6434,1135 6451,1256 6405,1270 6424,1339 6371,1472 6483,2178;K:5839,4367 5831,4297 5910,4324 5885,4385 5839,4367/5996,3801 5941,3869 5921,3840 5996,3801/5973,4476 5965,4396 6010,4370 6019,4452 5973,4476/6140,4553 6122,4638 6047,4589 6059,4529 6140,4553/6174,4313 6161,4210 6219,4228 6279,4345 6174,4313/7391,3456 7274,3708 7192,3754 7110,3667 7087,3696 7149,3691 7173,3764 7094,3781 6957,3957 6823,4035 6951,4311 6639,4443 6569,4367 6437,4428 6395,4337 6544,4203 6371,4304 6492,4088 6360,4229 6276,4163 6225,4045 6315,3825 6214,4035 6145,4041 6128,4090 6112,4060 6115,4103 6056,3999 6174,3912 6058,3984 6040,3863 6088,3829 6149,3858 6077,3805 6016,3910 6055,4160 5849,4233 5801,4203 5768,4045 5875,4012 5861,3885 5954,3875 6015,3776 6028,3679 5889,3855 5857,3751 5881,3720 5911,3760 5888,3708 5949,3674 5869,3687 5861,3865 5832,3827 5818,3885 5830,3465 5813,3674 5762,3689 5696,2979 5749,2880 5797,2881 5817,3140 5831,2998 5887,3059 5865,2996 5935,3016 6053,2690 6156,2595 6397,2613 6440,2718 6488,2706 6467,2749 6527,2746 6508,2788 6541,2768 6541,2821 6608,2845 6644,3005 6665,2971 6716,3012 6648,2831 6716,2807 6649,2835 6691,2897 6747,2850 6723,2812 6796,2807 6901,2990 7044,3054 7060,3217 6996,3243 7005,3305 7077,3254 7034,3325 7113,3301 7251,3379 7246,3421 7340,3377 7391,3456;Q:5934,4681 5890,4664 5906,4618 5935,4566 5973,4594 5934,4681/6001,4900 6007,4861 6045,4857 6001,4900/6143,5333 6090,5384 6120,5542 6031,5616 5967,5582 5946,5620 5835,4865 5418,3593 5550,3607 5616,3738 5688,4222 5813,4469 5907,4856 5913,4957 5942,4920 5926,4976 5988,4970 6032,5136 5947,5103 6098,5220 6043,5253 5984,5181 6017,5250 5978,5319 6094,5310 6118,5258 6143,5333/6253,5012 6144,4965 6182,4952 6234,4941 6253,5012/6390,4766 6247,4838 6080,4851 5947,4788 5944,4663 6000,4785 6008,4755 6105,4804 6141,4744 6144,4660 6242,4708 6232,4679 6385,4666 6357,4741 6390,4766/8010,4795 7949,5054 7888,5072 7961,5238 7885,5294 7885,5237 7738,5349 7577,5538 7675,5449 7777,5445 7826,5489 7525,5984 7392,6000 7278,5923 7222,5697 6523,5749 6469,5586 6351,5600 6369,5530 6432,5527 6478,5452 6414,5526 6354,5514 6294,5350 6198,5298 6236,5283 6193,5248 6236,5283 6273,5205 6201,5148 6136,5191 6076,5086 6119,4992 6302,5165 6343,5105 6310,5019 6343,5092 6490,4788 6601,4783 6607,4885 6601,4765 6480,4769 6516,4691 6598,4699 6549,4681 6581,4666 6490,4692 6484,4644 6624,4613 6455,4641 6441,4505 6514,4506 6514,4440 6583,4368 6639,4443 6947,4316 6823,4035 6957,3957 7094,3781 7224,3748 7237,3796 7375,3541 7429,3614 7379,3528 7390,3374 7700,3651 7769,3636 7766,3714 7909,3901 7856,4041 7803,3974 7822,4083 7735,4105 7874,4321 7808,4274 7722,4449 7668,4372 7594,4493 7660,4609 7668,4522 7792,4476 7823,4508 7850,4407 7882,4472 7940,4463 7985,4621 7890,4627 7885,4671 7929,4721 7964,4695 8010,4795;M:6933,2833 6925,2882 6881,2866 6850,2736 6933,2833/7690,3582 7497,3385 7528,3404 7729,3599 7690,3582/8009,3787 7920,3849 7811,3727 7837,3642 7918,3744 8004,3728 8009,3787/8776,3736 8715,3896 8352,3651 8096,3657 7959,3707 7829,3564 7760,3579 7445,3291 7350,3266 7274,3285 7107,3223 7085,3019 6998,2870 7048,2811 7592,2930 7636,3004 7670,2984 7659,3019 7682,2994 7671,3028 7695,3003 8223,3418 8439,3539 8505,3530 8776,3736/8758,3933 8722,3911 8747,3877 8757,3842 8790,3885 8758,3933;X:7987,4111 7933,4239 7900,4288 7859,4270 7870,4117 7928,4072 7987,4111/8587,5108 8485,5190 8407,5186 8371,5144 8467,5082 8567,5069 8587,5108/8544,5322 8453,5321 8534,5277 8600,5278 8544,5322/9044,4271 9005,4405 9104,4489 9075,4465 9042,4586 8941,4616 8834,5070 8687,4970 8712,4908 8657,4973 8796,5071 8783,5158 8728,5129 8707,5167 8673,5085 8482,4998 8616,4952 8612,4836 8542,4877 8533,4832 8465,4839 8467,4883 8443,4818 8310,4851 8282,4901 8243,4860 8259,4923 8165,5024 8126,4976 8165,4930 8048,5097 8138,4838 8108,4698 8049,4684 8062,4626 8291,4577 8396,4603 8298,4569 8199,4600 8107,4538 8143,4446 8123,4509 8047,4514 8161,4235 8068,4319 8015,4283 8068,4047 7966,3883 8084,3677 8357,3670 8758,3933 8789,3751 9138,3885 9044,4271";
+const GEO_HOODS="Allerton|X|8640,4358;Annadale-Huguenot-Prince's Bay-Woodrow|S|5284,1020;Arden Heights-Rossville|S|5526,1031;Astoria (Central)|Q|7643,3769;Astoria (East)-Woodside (North)|Q|7596,3897;Astoria (North)-Ditmars-Steinway|Q|7774,3947;Auburndale|Q|7553,5140;Baisley Park|Q|6795,5101;Bath Beach|K|6043,2925;Bay Ridge|K|6267,2701;Bay Terrace-Clearview|Q|7819,5124;Bayside|Q|7618,5324;Bedford Park|X|8736,4092;Bedford-Stuyvesant (East)|K|6866,3682;Bedford-Stuyvesant (West)|K|6890,3490;Bellerose|Q|7355,5733;Belmont|X|8576,4129;Bensonhurst|K|6133,3067;Borough Park|K|6329,3105;Breezy Point-Belle Harbor-Rockaway Park-Broad Channel|Q|5772,4539;Brighton Beach|K|5791,3393;Brooklyn Heights|K|6955,3052;Brownsville|K|6640,3905;Bushwick (East)|K|6912,3870;Bushwick (West)|K|7010,3747;Cambria Heights|Q|6943,5644;Canarsie|K|6394,3985;Carroll Gardens-Cobble Hill-Gowanus-Red Hook|K|6781,2999;Castle Hill-Unionport|X|8247,4495;Chelsea-Hudson Yards|M|7494,2989;Chinatown-Two Bridges|M|7129,3063;Claremont Village-Claremont (East)|X|8376,3965;Clinton Hill|K|6890,3355;Co-op City|X|8723,4737;College Point|Q|7826,4601;Concourse-Concourse Village|X|8267,3783;Coney Island-Sea Gate|K|5770,3120;Corona|Q|7432,4407;Crotona Park East|X|8321,4113;Crown Heights (North)|K|6739,3581;Crown Heights (South)|K|6667,3540;Cypress Hills|K|6825,4179;Douglaston-Little Neck|Q|7637,5631;Downtown Brooklyn-DUMBO-Boerum Hill|K|6949,3142;Dyker Heights|K|6240,2892;East Elmhurst|Q|7641,4278;East Flatbush-Erasmus|K|6486,3499;East Flatbush-Farragut|K|6391,3624;East Flatbush-Remsen Village|K|6562,3808;East Flatbush-Rugby|K|6515,3702;East Flushing|Q|7538,4919;East Harlem (North)|M|8016,3626;East Harlem (South)|M|7900,3542;East Midtown-Turtle Bay|M|7561,3315;East New York (North)|K|6725,4105;East New York-City Line|K|6705,4339;East New York-New Lots|K|6597,4120;East Village|M|7260,3179;East Williamsburg|K|7133,3635;Eastchester-Edenwald-Baychester|X|8815,4634;Elmhurst|Q|7394,4209;Far Rockaway-Bayswater|Q|6017,5434;Financial District-Battery Park City|M|7086,2891;Flatbush (West)-Ditmas Park-Parkville|K|6365,3338;Flatbush|K|6407,3436;Flatlands|K|6263,3699;Flushing-Willets Point|Q|7602,4684;Fordham Heights|X|8587,4009;Forest Hills|Q|7215,4523;Fort Greene|K|6912,3256;Fresh Meadows-Utopia|Q|7349,5138;Glen Oaks-Floral Park-New Hyde Park|Q|7460,5890;Glendale|Q|7035,4243;Gramercy|M|7368,3159;Grasmere-Arrochar-South Beach-Dongan Hills|S|5935,2187;Gravesend (East)-Homecrest|K|5991,3341;Gravesend (South)|K|5880,3220;Gravesend (West)|K|5993,3143;Great Kills-Eltingville|S|5503,1450;Greenpoint|K|7295,3505;Greenwich Village|M|7307,3043;Hamilton Heights-Sugar Hill|M|8270,3515;Harlem (North)|M|8189,3591;Harlem (South)|M|8043,3487;Hell's Kitchen|M|7642,3076;Highbridge|X|8369,3722;Hollis|Q|7119,5379;Howard Beach-Lindenwood|Q|6600,4560;Hunts Point|X|8109,4150;Inwood|M|8661,3807;Jackson Heights|Q|7555,4137;Jamaica Estates-Holliswood|Q|7207,5224;Jamaica Hills-Briarwood|Q|7119,4911;Jamaica|Q|7040,5044;Kensington|K|6411,3239;Kew Gardens Hills|Q|7266,4802;Kew Gardens|Q|7080,4712;Kingsbridge Heights-Van Cortlandt Village|X|8777,4009;Kingsbridge-Marble Hill|X|8808,3943;Laurelton|Q|6759,5555;Long Island City-Hunters Point|Q|7454,3511;Longwood|X|8210,4034;Lower East Side|M|7170,3162;Madison|K|6049,3519;Manhattanville-West Harlem|M|8180,3462;Mapleton-Midwood (West)|K|6193,3267;Marine Park-Mill Basin-Bergen Beach|K|6150,3815;Mariner's Harbor-Arlington-Graniteville|S|6312,1326;Maspeth|Q|7231,3949;Melrose|X|8183,3871;Middle Village|Q|7192,4219;Midtown South-Flatiron-Union Square|M|7440,3102;Midtown-Times Square|M|7578,3184;Midwood|K|6204,3444;Morningside Heights|M|8095,3382;Morris Park|X|8518,4483;Morrisania|X|8273,3953;Mott Haven-Port Morris|X|8075,3828;Mount Eden-Claremont (West)|X|8405,3856;Mount Hope|X|8499,3956;Murray Hill-Broadway Flushing|Q|7689,4892;Murray Hill-Kips Bay|M|7443,3240;New Dorp-Midland Beach|S|5743,1984;New Springville-Willowbrook-Bulls Head-Travis|S|6037,1245;North Corona|Q|7541,4371;Norwood|X|8771,4210;Oakland Gardens-Hollis Hills|Q|7393,5454;Oakwood-Richmondtown|S|5620,1774;Ocean Hill|K|6766,3864;Old Astoria-Hallets Point|Q|7721,3686;Ozone Park (North)|Q|6846,4506;Ozone Park|Q|6756,4530;Park Slope|K|6718,3202;Parkchester|X|8377,4420;Pelham Bay-Country Club-City Island|X|8414,4796;Pelham Gardens|X|8642,4533;Pelham Parkway-Van Nest|X|8479,4350;Pomonok-Electchester-Hillcrest|Q|7271,4966;Port Richmond|S|6338,1668;Prospect Heights|K|6776,3324;Prospect Lefferts Gardens-Wingate|K|6598,3520;Queens Village|Q|7161,5582;Queensboro Hill|Q|7431,4803;Queensbridge-Ravenswood-Dutch Kills|Q|7583,3621;Rego Park|Q|7262,4366;Richmond Hill|Q|6975,4672;Ridgewood|Q|7057,3963;Riverdale-Spuyten Duyvil|X|8957,3912;Rockaway Beach-Arverne-Edgemere|Q|5916,5037;Rosebank-Shore Acres-Park Hill|S|6117,2272;Rosedale|Q|6591,5643;Sheepshead Bay-Manhattan Beach-Gerritsen Beach|K|5883,3585;SoHo-Little Italy-Hudson Square|M|7235,2983;Soundview-Bruckner-Bronx River|X|8296,4268;Soundview-Clason Point|X|8161,4409;South Jamaica|Q|6943,5083;South Ozone Park|Q|6762,4805;South Richmond Hill|Q|6913,4751;South Williamsburg|K|7032,3433;Spring Creek-Starrett City|K|6510,4236;Springfield Gardens (North)-Rochdale Village|Q|6733,5279;Springfield Gardens (South)-Brookville|Q|6602,5385;St. Albans|Q|6932,5378;St. George-New Brighton|S|6422,2145;Stuyvesant Town-Peter Cooper Village|M|7318,3234;Sunnyside|Q|7384,3736;Sunset Park (Central)|K|6424,2921;Sunset Park (East)-Borough Park (West)|K|6408,3006;Sunset Park (West)|K|6535,2899;Throgs Neck-Schuylerville|X|8255,4794;Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights|S|5897,1717;Tompkinsville-Stapleton-Clifton-Fox Hills|S|6261,2212;Tottenville-Charleston|S|5246,645;Tremont|X|8469,4082;Tribeca-Civic Center|M|7173,2928;University Heights (North)-Fordham|X|8646,3952;University Heights (South)-Morris Heights|X|8519,3839;Upper East Side-Carnegie Hill|M|7747,3388;Upper East Side-Lenox Hill-Roosevelt Island|M|7662,3428;Upper East Side-Yorkville|M|7773,3512;Upper West Side (Central)|M|7877,3241;Upper West Side-Lincoln Square|M|7748,3153;Upper West Side-Manhattan Valley|M|7992,3327;Wakefield-Woodlawn|X|8980,4460;Washington Heights (North)|M|8565,3665;Washington Heights (South)|M|8409,3585;West Farms|X|8413,4214;West New Brighton-Silver Lake-Grymes Hill|S|6281,1987;West Village|M|7348,2941;Westchester Square|X|8377,4541;Westerleigh-Castleton Corners|S|6170,1712;Whitestone-Beechhurst|Q|7884,4891;Williamsbridge-Olinville|X|8810,4393;Williamsburg|K|7149,3414;Windsor Terrace-South Slope|K|6560,3200;Woodhaven|Q|6915,4426;Woodside|Q|7431,3986";
+const GEO_ZIPS="10001,7507,3029,10118;10002,7158,3138;10003,7318,3108;10004,7037,2869;10005,7061,2911;10006,7097,2870;10007,7139,2925;10009,7264,3213;10010,7391,3174;10011,7417,2999;10012,7256,3019;10013,7201,2952;10014,7340,2937;10016,7452,3217;10017,7525,3270;10018,7552,3073;10019,7653,3140,10020;10021,7695,3412;10022,7587,3319;10023,7759,3173;10024,7921,3251;10025,7987,3334;10026,8023,3475;10027,8118,3468;10028,7764,3465;10029,7918,3560;10030,8183,3572;10031,8253,3500;10032,8388,3572;10033,8505,3660;10034,8672,3760;10035,7910,3754;10036,7592,3103;10037,8130,3626;10038,7097,2976;10039,8308,3638;10040,8583,3695;10044,7619,3501;10065,7646,3369;10069,7759,3097;10075,7731,3441,10162;10128,7815,3498;10280,7093,2833;10282,7164,2849;10301,6282,2038;10302,6306,1621;10303,6321,1308;10304,6060,2057;10305,5955,2246;10306,5716,1745;10307,5078,577;10308,5516,1495;10309,5314,794;10310,6324,1838;10312,5451,1183;10314,5993,1335;10451,8207,3761;10452,8374,3765;10453,8523,3864;10454,8055,3834;10455,8147,3914;10456,8299,3919;10457,8472,4013;10458,8625,4118;10459,8258,4070;10460,8418,4204;10461,8474,4594;10462,8429,4412;10463,8808,3935;10464,8723,4953;10465,8239,4771;10466,8910,4541;10467,8809,4260;10468,8682,4002;10469,8688,4530;10470,8960,4320;10471,8995,3985;10472,8296,4306;10473,8181,4413;10474,8106,4154;10475,8689,4751;11004,7481,5891,11005;11101,7471,3614;11102,7725,3741;11103,7625,3865;11104,7447,3798;11105,7790,3937;11106,7618,3682;11109,7462,3430;11201,6946,3104;11203,6496,3656;11204,6188,3152;11205,6946,3338;11206,7020,3576;11207,6708,4057;11208,6684,4289;11209,6218,2700;11210,6282,3537;11211,7123,3461,11249;11212,6629,3870;11213,6711,3637;11214,5987,3038;11215,6625,3131;11216,6808,3507;11217,6824,3206,11243;11218,6435,3240;11219,6327,3033;11220,6411,2835;11221,6913,3721;11222,7283,3524;11223,5972,3266;11224,5767,3114;11225,6631,3458;11226,6465,3433;11228,6167,2869;11229,6012,3555;11230,6222,3349;11231,6776,2956;11232,6560,2947;11233,6783,3801;11234,6076,3895;11235,5839,3503;11236,6400,3985;11237,7042,3791;11238,6792,3362;11239,6475,4176;11354,7686,4728;11355,7515,4790;11356,7849,4585;11357,7864,4890;11358,7605,5036;11360,7820,5192;11361,7637,5276;11362,7565,5630;11363,7728,5536;11364,7453,5394;11365,7398,5052;11366,7281,5150;11367,7304,4737;11368,7496,4474;11369,7689,4272;11370,7635,4090;11372,7517,4164;11373,7388,4215;11374,7264,4385;11375,7209,4538;11377,7448,3948;11378,7248,3906;11379,7168,4204;11385,7011,4098;11411,6942,5640;11412,6981,5410;11413,6697,5492;11414,6583,4551;11415,7083,4718;11416,6847,4504;11417,6765,4555;11418,7002,4639;11419,6887,4771;11420,6735,4822;11421,6941,4413;11422,6608,5639;11423,7149,5321;11426,7365,5776;11427,7309,5544;11428,7210,5578;11429,7098,5613;11432,7154,5069;11433,6982,5129;11434,6569,5166;11435,7013,4904;11436,6758,5034;11691,6013,5386;11692,5928,5078;11693,6037,4781;11694,5776,4554;11697,5591,3928";
+const GEO_LANDMARKS="Times Square|40.75604|-73.98695;Grand Central Terminal|40.75250|-73.97727|station;Penn Station|40.75007|-73.99211;Moynihan Train Hall|40.75150|-73.99585|penn station;Port Authority Bus Terminal|40.75670|-73.99078;Bryant Park|40.75350|-73.98297;Central Park|40.78238|-73.96524;Rockefeller Center|40.75928|-73.97784;Empire State Building|40.74844|-73.98532;Chrysler Building|40.75181|-73.97542;Madison Square Garden|40.75048|-73.99337|msg;Herald Square|40.75025|-73.98768|macys;Union Square|40.73594|-73.99043|park;Washington Square Park|40.73097|-73.99765;Lincoln Center|40.77318|-73.98384;Metropolitan Museum of Art|40.77883|-73.96367|the met;American Museum of Natural History|40.78107|-73.97356;World Trade Center|40.71311|-74.01306|one wtc;Battery Park|40.70305|-74.01567|the battery;Whitehall Ferry Terminal|40.70094|-74.01316|staten island ferry;City Hall|40.71281|-74.00610;Chelsea Market|40.74222|-74.00475;Javits Center|40.75746|-74.00341;Columbia University|40.80817|-73.96187;Baruch College|40.73901|-73.98456;Brooklyn Bridge Park|40.70120|-73.99645;Barclays Center|40.68283|-73.97554|atlantic terminal;Industry City|40.65687|-74.00871;New York Aquarium|40.57397|-73.97572|coney island;Yankee Stadium|40.82965|-73.92651;Bronx Zoo|40.85024|-73.87632;Citi Field|40.75789|-73.84503|mets";
+
+/* ==========================================================================
+   A. READING THE CITY'S DATA
+   ========================================================================== */
+
+/* Reads CSV text correctly, including quotes, commas and line breaks inside a cell. */
+function parseCSV(text){
+  const rows=[]; let row=[],cell='',quoted=false;
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else quoted=false; }
+      else cell+=c;
+    }else if(c==='"') quoted=true;
+    else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&text[i+1]==='\n') i++;
+      row.push(cell);cell=''; if(row.length>1||row[0]!=='') rows.push(row); row=[];
+    }else cell+=c;
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  const head=(rows.shift()||[]).map(fieldKey);
+  return rows.map(r=>{const o={};head.forEach((k,i)=>{o[k]=r[i]===undefined?'':r[i];});return o;});
+}
+/* "Facility Name" in the CSV and "facility_name" in the online data become the same key. */
+function fieldKey(s){return String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');}
+
+const BOROUGHS={M:'Manhattan',K:'Brooklyn',Q:'Queens',X:'Bronx',S:'Staten Island'};
+const SHAPES=GEO_BOROUGHS.split(';').map(part=>{
+  const [k,body]=part.split(':');
+  return {k,rings:body.split('/').map(r=>r.split(' ').map(p=>{const [a,b]=p.split(',');return [40+a/1e4,-74.3+b/1e4];}))};
+});
+/* Works out the borough from the coordinates and the city's official borough outlines.
+   Returns '' when a point is more than about half a mile outside the city. */
+function boroughOf(lat,lng){
+  const kx=0.758; let best='',bd=Infinity;
+  for(const s of SHAPES) for(const r of s.rings){
+    let inside=false;
+    for(let i=0,j=r.length-1;i<r.length;j=i++){
+      const a=r[i],b=r[j];
+      if((a[0]>lat)!==(b[0]>lat)&&lng<(b[1]-a[1])*(lat-a[0])/(b[0]-a[0])+a[1]) inside=!inside;
+      const dx=(b[1]-a[1])*kx,dy=b[0]-a[0],px=(lng-a[1])*kx,py=lat-a[0];
+      const t=Math.max(0,Math.min(1,(px*dx+py*dy)/((dx*dx+dy*dy)||1)));
+      const d=(px-t*dx)**2+(py-t*dy)**2;
+      if(d<bd){bd=d;best=s.k;}
+    }
+    if(inside) return s.k;
+  }
+  return Math.sqrt(bd)<0.0075?best:'';
+}
+
+const TYPES={
+  'Park':['Park','i-tree'],'Library':['Library','i-book'],'Transit':['Transit','i-train'],
+  'Public Plaza':['Public plaza','i-pin'],'Privately Owned Public Space':['Public space in a building','i-build'],
+  'EDC':['City waterfront or campus','i-build']
+};
+const OPERATORS={BPL:'Brooklyn Public Library',NYPL:'New York Public Library',QPL:'Queens Public Library',LIRR:'Long Island Rail Road',
+  'LIRR-MNR':'Long Island Rail Road and Metro-North',NYCT:'New York City Transit',EDC:'NYC Economic Development Corporation'};
+const ROOMS={
+  'Multi-Stall W/M Restrooms':"Women's and men's rooms with several stalls",
+  'Single-Stall W/M Restrooms':"Single women's and men's restrooms",
+  'Single-Stall All Gender Restroom(s)':'Single all-gender restroom',
+  'Multi-Stall All Gender Restrooms':'All-gender restroom with several stalls',
+  'Both Single-Stall All Gender and Multi-Stall W/M':"All-gender single restroom, plus women's and men's rooms"
+};
+
+function clean(v){
+  if(v===null||v===undefined) return '';
+  if(typeof v==='object') v=v.url||'';
+  v=String(v).replace(/\r\n?/g,'\n').trim().replace(/^"([\s\S]*)"$/,'$1').trim();
+  return /^(n\/a|na|null|none|undefined)$/i.test(v)?'':v;
+}
+function toCoord(v){ const s=clean(v); return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN; }
+function slug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);}
+
+/* Notes from the city that change whether or how you can get in. */
+function accessWarning(note,hours){
+  if(/maintenance staff only/i.test(note)) return 'Staff only, not open to the public';
+  if(/tenant owners and employees/i.test(note)) return 'For building tenants, staff and restaurant visitors';
+  if(/security will grant access/i.test(note)) return 'Ask security to let you in';
+  if(/\bkeys?\b/i.test(note)) return /another does not|for children/i.test(note)?'Some restrooms here need a key':'You need a key, ask staff';
+  if(/by permit/i.test(hours)) return 'Open by permit only';
+  return '';
+}
+
+/* Turns one raw row (from the CSV or the online data) into the format used by the website. */
+function normalize(raw){
+  const lat=toCoord(raw.latitude),lng=toCoord(raw.longitude),name=clean(raw.facility_name);
+  if(!name||!(lat>40.4&&lat<41&&lng>-74.35&&lng<-73.6)) return null;
+  const note=clean(raw.additional_notes),hours=clean(raw.hours_of_operation).replace(/^0$/,'');
+  const room=clean(raw.restroom_type).replace('Single -Stall','Single-Stall');
+  const web=clean(raw.website),boro=boroughOf(lat,lng);
+  const r={
+    id:slug(name)+'-'+Math.round(lat*1e4)+'-'+Math.round(-lng*1e4), name,lat,lng,boro,
+    type:clean(raw.location_type),operator:clean(raw.operator),status:clean(raw.status),season:clean(raw.open),
+    hours,access:clean(raw.accessibility),room,changing:clean(raw.changing_stations),menstrual:clean(raw.menstrual_friendly),
+    note,web:/^https?:\/\//i.test(web)?web:''
+  };
+  r.warning=accessWarning(note,hours);
+  r.staffOnly=/^Staff only/.test(r.warning);
+  r.place=/\b(level|concourse|located|next to|temporary interim space|enclosed portion|fare gates)\b/i.test(note)?note.replace(/\n/g,', ').replace(/\.$/,''):'';
+  r.free=/free to use/i.test(note);
+  r.plan=parseHours(hours);
+  const boroName=BOROUGHS[boro]||'';
+  r.words=fold([name,boroName,(TYPES[r.type]||[r.type])[0],r.operator,OPERATORS[r.operator]||'',r.place].join(' '));
+  return r;
+}
+
+/* Cleans a whole list: drops bad coordinates, merges rows that are the same place listed twice. */
+function buildList(rows){
+  const byId=new Map();
+  for(const raw of rows){
+    const r=normalize(raw); if(!r) continue;
+    const twin=byId.get(r.id);
+    if(!twin){byId.set(r.id,r);continue;}
+    if(twin.name===r.name&&twin.lat===r.lat&&twin.lng===r.lng&&twin.hours===r.hours&&twin.status===r.status&&twin.room===r.room){
+      for(const k in r) if(twin[k]===''&&r[k]!=='') twin[k]=r[k];
+    }else{ let n=2; while(byId.has(r.id+'-'+n)) n++; r.id+='-'+n; byId.set(r.id,r); }
+  }
+  return [...byId.values()];
+}
+
+/* ==========================================================================
+   B. OPENING HOURS
+   The city's hours are free text in more than 150 styles. This reads the ones
+   that are clear, and answers "not sure" for everything else.
+   ========================================================================== */
+const DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHNAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYKEY={sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+const DAY=1440;
+
+function parseHours(raw){
+  if(!raw) return {kind:'none'};
+  let s=raw.toLowerCase().replace(/[\u2010-\u2015]/g,'-').replace(/\u2019/g,"'").replace(/\s+/g,' ').trim();
+  if(/temp\w*\.? closed/.test(s)) return {kind:'tempclosed'};
+  if(/24\s*\/\s*7/.test(s)||/^(open )?24 hours( daily)?$/.test(s)) return {kind:'always'};
+  if(/permit|during games|programming|except|https?:|exhibit/.test(s)) return {kind:'unclear'};
+  s=s.replace(/([ap])\.\s?m\./g,'$1m').replace(/12 noon|\bnoon\b/g,'12:00pm').replace(/\bm-f\b/g,'mon-fri').replace(/\bs-s\b/g,'sat-sun');
+  const plan={kind:'sched',variants:[],later:false,text:raw};
+  let gap=null,weekendLate=false;
+  s=s.replace(/,?\s*with a [\w-]+ closure for cleaning from ([\d:]+ ?[ap]m) ?- ?([\d:]+ ?[ap]m)\.?/,(m,a,b)=>{gap=[clock(a),clock(b)];return '';});
+  s=s.replace(/^bathrooms are open from/,'');
+  s=s.replace(/,?\s*open later.*$/,()=>{plan.later=true;return '';});
+  s=s.replace(/ midnight on weekends$/,()=>{weekendLate=true;return '';});
+  s=s.replace(/\bmidnight\b/g,'12:00am');
+  /* Split "March-October: ... November-March: ..." into separate schedules. */
+  const M=MONTHNAMES.map(m=>m.toLowerCase()).join('|');
+  const label=new RegExp('((?:'+M+')(?:\\s*-\\s*(?:'+M+'))?|fall, spring summer|winter)\\s*:','g');
+  const marks=[...s.matchAll(label)]; let parts;
+  if(marks.length){
+    if(s.slice(0,marks[0].index).trim()) return {kind:'unclear'};
+    parts=marks.map((m,i)=>({months:monthSet(m[1]),body:s.slice(m.index+m[0].length,i+1<marks.length?marks[i+1].index:s.length)}));
+  }else if(/\((indoor|outdoor) season\)/.test(s)){
+    parts=s.split(/\((?:indoor|outdoor) season\)/).filter(p=>p.trim()).map(body=>({months:null,body}));
+  }else parts=[{months:null,body:s}];
+  for(const p of parts){
+    const days=parseWeek(p.body); if(!days) return {kind:'unclear'};
+    days.forEach((d,i)=>d.alts.forEach(alt=>{
+      alt.forEach(iv=>{ if(plan.later) iv[2]=Math.max(iv[2],DAY); if(weekendLate&&(i===0||i>4)) iv[2]=Math.max(iv[2],DAY); });
+      if(gap){ const cut=[]; alt.forEach(iv=>{ if(iv[0]<gap[0]&&iv[1]>gap[1]) cut.push([iv[0],gap[0],gap[0]],[gap[1],iv[1],iv[2]]); else cut.push(iv); }); alt.splice(0,alt.length,...cut); }
+    }));
+    plan.variants.push({months:p.months,days});
+  }
+  return plan;
+}
+function monthSet(t){
+  const names=t.split(/\s*-\s*/).map(x=>MONTHNAMES.findIndex(m=>m.toLowerCase()===x));
+  if(names[0]<0) return null;
+  const set=[],end=names.length>1?names[1]:names[0]; let i=names[0];
+  for(;;){set.push(i); if(i===end||set.length>12) break; i=(i+1)%12;}
+  return set;
+}
+function clock(t,fallback){
+  const m=/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/.exec(t.trim()); if(!m) return NaN;
+  const h=+m[1],min=+(m[2]||0),ap=m[3]||fallback;
+  return (!ap||h<1||h>12||min>59)?NaN:(h%12+(ap==='pm'?12:0))*60+min;
+}
+/* Reads one weekly schedule. Returns 7 days, or null if any word is not understood. */
+function parseWeek(body){
+  const re=/(\d{1,2}(?::\d{2})?\s*(?:am|pm)|\d{1,2}(?::\d{2})(?!\d)|dusk|weekdays|weekends?|(?:mon|tues?|wed(?:nes)?s?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?\b|closed|everyday|every day|all days|daily|\bto\b|-|\/|[,;:.&]|\band\b|\bopen\b|\bet\b|\bholidays\b|\s+)/y;
+  const tok=[]; let pos=0;
+  while(pos<body.length){
+    re.lastIndex=pos; const m=re.exec(body); if(!m) return null;
+    pos=re.lastIndex; const t=m[1].trim(); if(!t) continue;
+    if(/^\d/.test(t)) tok.push({k:'time',v:t});
+    else if(t==='dusk') tok.push({k:'dusk'});
+    else if(t==='closed') tok.push({k:'closed'});
+    else if(t==='-'||t==='to') tok.push({k:'dash'});
+    else if(t==='/') tok.push({k:'slash'});
+    else if(/^(everyday|every day|all days|daily)$/.test(t)) tok.push({k:'day',v:[0,1,2,3,4,5,6],all:true});
+    else if(t==='weekdays') tok.push({k:'day',v:[1,2,3,4,5]});
+    else if(/^weekend/.test(t)) tok.push({k:'day',v:[0,6]});
+    else if(DAYKEY[t.slice(0,3)]!==undefined&&!/^(open|and|et|holidays)$/.test(t)) tok.push({k:'day',v:[DAYKEY[t.slice(0,3)]]});
+  }
+  const days=Array.from({length:7},()=>({alts:[],bad:false}));
+  let cur=[],fresh=true,found=false;
+  for(let i=0;i<tok.length;i++){
+    const t=tok[i];
+    if(t.k==='day'){
+      if(t.all&&!fresh&&!cur.length) continue;            /* "6am-8pm Daily" */
+      if(!fresh){cur=[];fresh=true;}
+      if(t.v.length===1&&tok[i+1]&&tok[i+1].k==='dash'&&tok[i+2]&&tok[i+2].k==='day'&&tok[i+2].v.length===1){
+        let d=t.v[0]; const end=tok[i+2].v[0]; for(;;){cur.push(d); if(d===end) break; d=(d+1)%7;}
+        i+=2;
+      }else cur.push(...t.v);
+    }else if(t.k==='closed'){ if(!cur.length) return null; fresh=false; found=true; }
+    else if(t.k==='time'){
+      if(!tok[i+1]||tok[i+1].k!=='dash'||!tok[i+2]||!/time|dusk/.test(tok[i+2].k)) return null;
+      const endTok=tok[i+2]; let iv,bad=false; i+=2;
+      if(endTok.k==='dusk'){ const a=clock(t.v); if(isNaN(a)) return null; iv=[a,DAY,DAY]; iv.dusk=1; }  /* the real end is worked out from today's sunset */
+      else{
+        const ap=(/(am|pm)$/.exec(endTok.v)||[])[1],a=clock(t.v,ap); let b=clock(endTok.v);
+        if(isNaN(a)||isNaN(b)) return null;
+        if(b<=a) b+=DAY;
+        bad=(a>=720&&b>DAY+720)||b-a>1200;               /* e.g. "10:00 pm - 7:00 pm", an obvious typing mistake */
+        iv=[a,b,b];
+        if(tok[i+1]&&tok[i+1].k==='slash'&&tok[i+2]&&tok[i+2].k==='dusk'){ iv.dusk=2; i+=2; }   /* "8:30pm/dusk" */
+      }
+      found=true; fresh=false;
+      for(const d of (cur.length?cur:[0,1,2,3,4,5,6])){
+        if(bad){days[d].bad=true;continue;}
+        const alts=days[d].alts,home=alts.find(alt=>alt.every(o=>iv[0]>=o[2]||iv[2]<=o[0]));
+        const copy=iv.slice(); copy.dusk=iv.dusk;
+        if(home) home.push(copy); else alts.push([copy]);   /* two overlapping times = two possible schedules */
+      }
+    }else if(t.k==='dusk') return null;
+  }
+  return found?days:null;
+}
+
+/* Is it open at a given minute? "abs" counts minutes from the start of today (New York time). */
+/* A schedule entry is [start, surely open until, possibly open until]. */
+function sureEnd(iv,t){return iv.dusk?Math.min(iv[1],t.sunset):iv[1];}
+function lastEnd(iv,t){return iv.dusk===1?Math.max(iv[0],Math.min(iv[2],t.sunset+45)):iv[2];}
+function planState(plan,t,abs){
+  const dow=t.dow,month=t.m;
+  if(plan.kind==='always') return 'open';
+  if(plan.kind!=='sched') return 'unclear';
+  const vs=plan.variants.filter(v=>!v.months||v.months.includes(month));
+  if(!vs.length) return 'unclear';
+  const off=Math.floor(abs/DAY),min=abs-off*DAY,today=((dow+off)%7+7)%7,yest=(today+6)%7;
+  let allSure=true,anyMaybe=false,bad=false;
+  for(const v of vs){
+    let sure=false,maybe=false;
+    for(const [d,m] of [[today,min],[yest,min+DAY]]){
+      const day=v.days[d];
+      if(day.bad&&d===today) bad=true;
+      const hits=day.alts.map(alt=>alt.some(iv=>m>=iv[0]&&m<sureEnd(iv,t)));
+      if(hits.length&&hits.every(Boolean)) sure=true;
+      if(day.alts.some(alt=>alt.some(iv=>m>=iv[0]&&m<lastEnd(iv,t)))) maybe=true;
+    }
+    if(!sure) allSure=false; if(maybe) anyMaybe=true;
+  }
+  return bad?'unclear':allSure?'open':anyMaybe?'maybe':'closed';
+}
+function planEdges(plan,t,from,to){
+  const dow=t.dow,month=t.m;
+  const set=new Set();
+  for(const v of plan.variants) if(!v.months||v.months.includes(month))
+    for(let off=Math.floor(from/DAY)-1;off<=Math.floor(to/DAY);off++){
+      const day=v.days[((dow+off)%7+7)%7];
+      set.add(off*DAY);
+      day.alts.forEach(a=>a.forEach(iv=>[iv[0],sureEnd(iv,t),lastEnd(iv,t)].forEach(x=>set.add(off*DAY+x))));
+    }
+  return [...set].filter(x=>x>from&&x<=to).sort((a,b)=>a-b);
+}
+function timeText(min){
+  min=((min%DAY)+DAY)%DAY; if(min===0) return 'midnight';
+  const h=Math.floor(min/60),m=min%60; return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM');
+}
+
+/* The time in New York, whatever time zone the phone is set to. */
+const NYFMT=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'numeric'});
+function nyNow(date){
+  const o={}; NYFMT.formatToParts(date||new Date()).forEach(p=>{o[p.type]=p.value;});
+  const t={y:+o.year,m:+o.month-1,d:+o.day,dow:DAYKEY[o.weekday.toLowerCase().slice(0,3)],min:(+o.hour%24)*60+ +o.minute};
+  t.sunset=sunsetMinutes(t,date||new Date()); return t;
+}
+/* Sunset in New York City for a date, from the standard solar position formula (good to a few minutes). */
+function sunsetMinutes(t,date){
+  const n=Math.floor((Date.UTC(t.y,t.m,t.d)-Date.UTC(t.y,0,0))/864e5),rad=Math.PI/180,B=2*Math.PI*(n-81)/364;
+  const eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),decl=23.45*rad*Math.sin(2*Math.PI*(284+n)/365),lat=40.71*rad;
+  const H=Math.acos((Math.sin(-0.833*rad)-Math.sin(lat)*Math.sin(decl))/(Math.cos(lat)*Math.cos(decl)))/rad;
+  const shift=((Date.UTC(t.y,t.m,t.d)/6e4+t.min)-Math.floor(date.getTime()/6e4))/60;   /* -5 in winter, -4 in summer */
+  return Math.round(720-4*(75-73.98)-eot+4*H+(Math.round(shift)===-4?60:0));
+}
+/* Public holidays, worked out for any year. */
+function holidayName(t){
+  const nth=Math.ceil(t.d/7),last=t.d+7>new Date(Date.UTC(t.y,t.m+1,0)).getUTCDate();
+  const fixed={'0-1':"New Year's Day",'5-19':'Juneteenth','6-4':'Independence Day','10-11':'Veterans Day','11-24':'Christmas Eve','11-25':'Christmas Day','11-31':"New Year's Eve"}[t.m+'-'+t.d];
+  if(fixed) return fixed;
+  if(t.dow===1){
+    if(t.m===0&&nth===3) return 'Martin Luther King Jr. Day';
+    if(t.m===1&&nth===3) return "Presidents' Day";
+    if(t.m===4&&last) return 'Memorial Day';
+    if(t.m===8&&nth===1) return 'Labor Day';
+    if(t.m===9&&nth===2) return "Columbus Day and Indigenous Peoples' Day";
+  }
+  return t.m===10&&t.dow===4&&nth===4?'Thanksgiving Day':'';
+}
+
+/* The one place that decides what status a restroom shows.
+   key: open | maybe | closed | out */
+function statusOf(r,t){
+  const st=r.status.toLowerCase();
+  if(st==='not operational') return {key:'out',label:'Reported out of service'};
+  if(/construction/.test(st)) return {key:'out',label:'Temporarily closed',more:'Closed for construction'};
+  if(/closed/.test(st)) return {key:'out',label:'Reported closed'};
+  if(r.season==='Future') return {key:'out',label:'Not open yet'};
+  if(r.staffOnly) return {key:'out',label:'Not for public use'};
+  if(r.plan.kind==='tempclosed') return {key:'out',label:'Temporarily closed'};
+  if(st!=='operational') return {key:'maybe',label:'Status unavailable'};
+  if(r.plan.kind==='none') return {key:'maybe',label:'Hours unavailable'};
+  const seasonal=r.season==='Seasonal';
+  const s=planState(r.plan,t,t.min);
+  if(s==='unclear') return {key:'maybe',label:seasonal?'Check seasonal hours':'Hours unclear, check first'};
+  if(s==='maybe') return {key:'maybe',label:r.plan.later||seasonal||r.plan.variants.length>1?'Check seasonal hours':'May be open, check hours'};
+  if(s==='open'){
+    if(seasonal) return {key:'maybe',label:'Check seasonal hours'};
+    if(r.plan.kind==='always') return {key:'open',label:'Scheduled open 24 hours'};
+    if(holidayName(t)&&(r.type==='Library'||r.type==='Privately Owned Public Space'||r.plan.variants.some(v=>uneven(v.days)))) return {key:'maybe',label:'Check holiday hours'};
+    let end=null; for(const e of planEdges(r.plan,t,t.min,t.min+DAY)) if(planState(r.plan,t,e)!=='open'){end=e;break;}
+    return {key:'open',label:end===null?'Scheduled open':'Scheduled open until '+timeText(end)};
+  }
+  let label='Scheduled closed';
+  if(!seasonal){
+    for(const e of planEdges(r.plan,t,t.min,t.min+7*DAY)) if(planState(r.plan,t,e)==='open'){
+      const off=Math.floor(e/DAY); label+=', opens '+(off===0?'':off===1?'tomorrow ':DAYNAMES[(t.dow+off)%7]+' ')+timeText(e); break;
+    }
+  }
+  return {key:'closed',label};
+}
+/* True when weekdays and weekends differ, which is when holidays usually matter. */
+function uneven(days){const k=days.map(d=>JSON.stringify(d.alts));return k.some(x=>x!==k[0]);}
+
+/* Splits "Monday: 10 am - 6 pm ..." into rows for a neat table, or null if it is not that kind of text. */
+function weekRows(hours){
+  const flat=hours.replace(/\s+/g,' ').trim(),re=/(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday):?\s+(.*?)(?=\s*(?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b|$)/g;
+  if(!/\n/.test(hours)) return null;
+  const rows=[...flat.matchAll(re)].map(m=>[m[1],m[2].trim()]);
+  return rows.length===7&&new Set(rows.map(x=>x[0])).size===7?rows.sort((a,b)=>DAYNAMES.indexOf(a[0])-DAYNAMES.indexOf(b[0])):null;
+}
+
+/* ==========================================================================
+   C. DISTANCE AND SEARCH
+   ========================================================================== */
+/* Haversine formula: straight-line distance in feet. */
+function feetBetween(a,b){
+  const R=20902231,rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLng=(b.lng-a.lng)*rad;
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function distanceText(ft){
+  if(ft<1000) return 'About '+Math.max(10,Math.round(ft/10)*10)+' ft';
+  const mi=ft/5280; return 'About '+(mi<10?mi.toFixed(1):Math.round(mi))+' mi';
+}
+function fold(s){return s.normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+
+/* Places you can search for. All coordinates come from official NYC Open Data sets. */
+const PLACES=[];
+Object.entries(BOROUGHS).forEach(([k,n])=>PLACES.push({kind:'boro',name:n==='Bronx'?'The Bronx':n,sub:'Borough',boro:k,words:fold(n==='Bronx'?'the bronx':n)}));
+GEO_LANDMARKS.split(';').forEach(s=>{const [name,a,b,extra]=s.split('|');const p={kind:'mark',name,lat:+a,lng:+b};p.sub='Landmark in '+BOROUGHS[boroughOf(p.lat,p.lng)];p.words=fold(name+' '+(extra||''));PLACES.push(p);});
+const NICK={'Long Island City':'lic','Financial District':'fidi','Upper East Side':'ues','Upper West Side':'uws','Bedford-Stuyvesant':'bed stuy','Lower East Side':'les',"Hell's Kitchen":'clinton','Downtown Brooklyn':'downtown bk'};
+GEO_HOODS.split(';').forEach(s=>{
+  const [name,b,c]=s.split('|'),[la,ln]=c.split(',');
+  const nick=Object.keys(NICK).filter(k=>name.startsWith(k)).map(k=>NICK[k]).join(' ');
+  PLACES.push({kind:'hood',name:name.replace(/-(?=[A-Z])/g,', '),sub:'Neighborhood in '+BOROUGHS[b],lat:40+la/1e4,lng:-74.3+ln/1e4,words:fold(name+' '+nick)});
+});
+PLACES.forEach(p=>{if(/^Bedford, Stuyvesant/.test(p.name)) p.name=p.name.replace('Bedford, Stuyvesant','Bedford-Stuyvesant');});
+GEO_ZIPS.split(';').forEach(s=>{
+  const [zip,la,ln,also]=s.split(','),lat=40+la/1e4,lng=-74.3+ln/1e4,b=BOROUGHS[boroughOf(lat,lng)];
+  [zip,...(also?also.split('/'):[])].forEach(z=>PLACES.push({kind:'zip',name:z,sub:'ZIP code in '+b,lat,lng,words:z}));
+});
+
+/* Every typed word must match the start of a word in the text. */
+function matches(words,query){
+  const have=' '+words; return query.split(' ').every(w=>have.includes(' '+w));
+}
+function findPlaces(q){
+  const n=fold(q); if(!n) return [];
+  const score=p=>p.words===n?0:p.kind==='mark'&&p.words.startsWith(n)?1:p.words.startsWith(n)?2:3;
+  return PLACES.filter(p=>matches(p.words,n)).sort((a,b)=>score(a)-score(b)||a.name.length-b.name.length);
+}
+
+/* ==========================================================================
+   D. PAGE SETUP
+   ========================================================================== */
+const SITE={
+  csv:'restrooms.csv',
+  csvCityDate:'2026-11-04T21:47:41Z',   /* when the city last changed the data inside restrooms.csv */
+  csvSaved:'December 25, 2026',         /* when restrooms.csv was downloaded */
+  api:'https://data.cityofnewyork.us/resource/i7jb-7jku.json',
+  source:'https://data.cityofnewyork.us/Facilities-and-Structures/Public-Restrooms/i7jb-7jku',
+  nyc:[[40.495,-74.255],[40.915,-73.7]], pageSize:20
+};
+const $=id=>document.getElementById(id);
+const wide=window.matchMedia('(min-width:900px)'),calm=window.matchMedia('(prefers-reduced-motion:reduce)');
+const app=$('app');
+
+/* Small helper that builds page elements safely. Text is always added as plain text, never as HTML. */
+function el(tag,props,...kids){
+  const n=document.createElement(tag);
+  for(const k in props||{}){
+    const v=props[k]; if(v===null||v===undefined||v===false) continue;
+    if(k==='class') n.className=v; else if(k==='on') for(const e in v) n.addEventListener(e,v[e]);
+    else n.setAttribute(k,v===true?'':v);
+  }
+  kids.flat().forEach(c=>{if(c!==null&&c!==undefined&&c!==false&&c!=='') n.append(c);});
+  return n;
+}
+function icon(name){
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');
+  s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');u.setAttribute('href','#i-'+name);s.append(u);return s;
+}
+const STATUS_ICON={open:'check',maybe:'q',closed:'minus',out:'x'};
+
+const state={
+  all:[],byId:new Map(),ready:false,failed:false,
+  filters:new Set(),boros:new Set(),types:new Set(),
+  text:'',area:null,savedOnly:false,
+  origin:null,              /* {kind:'user'|'spot'|'place',lat,lng,name,acc}. Kept in memory only. */
+  picked:null,results:[],shown:SITE.pageSize,now:nyNow(),bestId:null,opener:null
+};
+
+/* ---------- Saved places (kept in this browser only) ---------- */
+const SAVEKEY='gottago.saved.v1';
+const store={
+  ok:true,
+  read(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+};
+let saved=new Set((store.read(SAVEKEY)||[]).filter(x=>typeof x==='string'));
+function persistSaved(){ store.ok=store.write(SAVEKEY,[...saved]); }
+/* If the city edits a location slightly, keep the save pointing at the same place. */
+function resolveId(id){
+  if(state.byId.has(id)) return id;
+  const m=/^(.*)-(\d{6})-(\d{6})(?:-\d+)?$/.exec(id||''); if(!m) return null;
+  const at={lat:m[2]/1e4,lng:-m[3]/1e4}; let best=null,bd=1000;
+  for(const r of state.all) if(slug(r.name)===m[1]){const d=feetBetween(at,r);if(d<bd){bd=d;best=r.id;}}
+  return best;
+}
+function tidySaved(){
+  if(!state.all.length) return;
+  let changed=false; const next=new Set();
+  saved.forEach(id=>{const r=resolveId(id);if(r!==id&&r) changed=true;next.add(r||id);});
+  if(changed){saved=next;persistSaved();}
+}
+function savedCount(){let n=0;saved.forEach(id=>{if(state.byId.has(id)) n++;});return n;}
+function toggleSave(r){
+  const adding=!saved.has(r.id);
+  if(adding) saved.add(r.id); else saved.delete(r.id);
+  persistSaved();
+  toast(adding?(store.ok?'Saved to this browser':'Saved for now. This browser blocks permanent saving.'):'Removed from saved');
+  paintSaved();
+  if(state.savedOnly) refresh({keepShown:true});
+}
+function paintSaved(){
+  const n=savedCount(),c=$('savedCount');
+  c.hidden=!n;c.textContent=n>99?'99+':n;
+  $('btnSaved').setAttribute('aria-label','Saved places'+(n?', '+n:''));
+  document.querySelectorAll('[data-heart]').forEach(b=>{
+    const on=saved.has(b.dataset.heart); b.setAttribute('aria-pressed',on);
+    const t=b.querySelector('[data-t]'); if(t) t.textContent=on?'Saved':'Save';
+  });
+}
+
+/* ==========================================================================
+   E. FILTERS
+   ========================================================================== */
+const NEEDS=[
+  {k:'open',label:'Scheduled open now',icon:'clock',test:r=>statusOf(r,state.now).key==='open'},
+  {k:'access',label:'Wheelchair accessible',icon:'wheel',test:r=>r.access==='Fully Accessible'},
+  {k:'baby',label:'Changing station',icon:'baby',test:r=>/^yes/i.test(r.changing)},
+  {k:'gender',label:'All-gender',icon:'people',test:r=>/all gender/i.test(r.room)},
+  {k:'year',label:'Open year-round',icon:'sun',test:r=>r.season==='Year Round'},
+  {k:'mens',label:'Menstrual products',icon:'drop',test:r=>/^yes/i.test(r.menstrual)}
+];
+const TYPEKEYS=['Park','Library','Transit','Public Plaza','Privately Owned Public Space','EDC'];
+function filterCount(){return state.filters.size+state.boros.size+state.types.size;}
+function flip(set,k){ if(set.has(k)) set.delete(k); else set.add(k); refresh(); }
+function chip(set,k,label,ic){
+  return el('button',{class:'chip',type:'button','aria-pressed':'false','data-chip':k,on:{click:()=>flip(set,k)}},ic&&icon(ic),label);
+}
+function buildFilters(){
+  const bar=$('chips');
+  bar.append(el('button',{class:'chip',type:'button',id:'btnFilters','aria-haspopup':'dialog',on:{click:()=>openDialog('dlgFilters')}},icon('sliders'),'Filters',el('span',{class:'n',id:'fCount',hidden:true})));
+  ['open','access','gender','baby'].forEach(k=>{const f=NEEDS.find(x=>x.k===k);bar.append(chip(state.filters,f.k,f.label,f.icon));});
+  ['Park','Library'].forEach(t=>bar.append(chip(state.types,t,t==='Park'?'Parks':'Libraries',TYPES[t][1].slice(2))));
+  NEEDS.forEach(f=>$('fNeeds').append(chip(state.filters,f.k,f.label,f.icon)));
+  Object.entries(BOROUGHS).forEach(([k,n])=>$('fBoro').append(chip(state.boros,k,n)));
+  TYPEKEYS.forEach(t=>$('fType').append(chip(state.types,t,TYPES[t][0],TYPES[t][1].slice(2))));
+}
+function paintFilters(){
+  document.querySelectorAll('[data-chip]').forEach(b=>{
+    const k=b.dataset.chip;b.setAttribute('aria-pressed',state.filters.has(k)||state.boros.has(k)||state.types.has(k));
+  });
+  const n=filterCount(),c=$('fCount');c.hidden=!n;c.textContent=n;
+  $('btnFilters').setAttribute('aria-label',n?'Filters, '+n+' on':'Filters');
+  $('fDone').textContent=state.ready?'Show '+plural(state.results.length):'Show results';
+}
+function passes(r){
+  if(state.savedOnly&&!saved.has(r.id)) return false;
+  if(state.boros.size&&!state.boros.has(r.boro)) return false;
+  if(state.types.size&&!state.types.has(r.type)) return false;
+  for(const f of NEEDS) if(state.filters.has(f.k)&&!f.test(r)) return false;
+  if(state.text&&!matches(r.words,state.text)) return false;
+  if(state.area&&!(r.lat>=state.area[0]&&r.lat<=state.area[2]&&r.lng>=state.area[1]&&r.lng<=state.area[3])) return false;
+  return true;
+}
+function plural(n){return n.toLocaleString('en-US')+(n===1?' restroom':' restrooms');}
+
+/* Works out which restrooms to show and in what order. */
+function compute(){
+  const o=state.origin,rank={open:0,maybe:1,closed:2,out:3};
+  const list=state.all.filter(passes).map(r=>({r,s:statusOf(r,state.now),d:o?feetBetween(o,r):null}));
+  state.bestId=null;state.bestNote='';
+  if(o){
+    list.sort((a,b)=>(a.s.key==='out')-(b.s.key==='out')||a.d-b.d);
+    const i=list.findIndex(x=>x.s.key==='open'||x.s.key==='maybe');
+    if(i>=0&&o.kind!=='place'){
+      const nearest=list.every(x=>x.d>=list[i].d);
+      state.bestId=list[i].r.id;
+      state.bestNote=nearest?(o.kind==='user'?'Closest to you':'Closest to your spot'):'Closest that is not listed as closed';
+      if(i>0) list.unshift(list.splice(i,1)[0]);
+    }
+  }else list.sort((a,b)=>rank[a.s.key]-rank[b.s.key]||a.r.name.localeCompare(b.r.name));
+  state.results=list;
+}
+function refresh(opt){
+  opt=opt||{};
+  if(!state.ready) {paintFilters();return;}
+  if(!opt.keepShown) state.shown=SITE.pageSize;
+  compute();renderList();paintFilters();drawMarkers();
+  if(!opt.keepShown&&!opt.keepScroll) $('scroll').scrollTop=0;
+}
+function resetAll(){
+  state.filters.clear();state.boros.clear();state.types.clear();state.text='';state.area=null;state.savedOnly=false;
+  if(state.origin&&state.origin.kind==='place') state.origin=null;
+  $('q').value='';$('qClear').hidden=true;$('btnArea').hidden=true;hideSuggest();
+  $('btnSaved').setAttribute('aria-pressed','false');
+  refresh();
+  if(state.origin) frameOrigin(); else frameCity();
+}
+
+/* ==========================================================================
+   F. RESULT CARDS
+   ========================================================================== */
+function statusPill(s){return el('span',{class:'status s-'+s.key},icon(STATUS_ICON[s.key]),s.label);}
+function whereText(r){const t=(TYPES[r.type]||[r.type||'Restroom'])[0],b=BOROUGHS[r.boro];return b?t+' in '+(b==='Bronx'?'the Bronx':b):t;}
+function mapsUrl(r){return 'https://www.google.com/maps/dir/?api=1&destination='+r.lat+','+r.lng+'&travelmode=walking';}
+function appleUrl(r){return 'https://maps.apple.com/?daddr='+r.lat+','+r.lng+'&dirflg=w';}
+function hoursLine(r){
+  if(!r.hours) return '';
+  const rows=weekRows(r.hours);
+  if(rows){const v=rows[state.now.dow][1];return 'Today: '+(/closed/i.test(v)?'closed':v);}
+  if(/^https?:/i.test(r.hours)) return '';
+  const one=r.hours.replace(/\s+/g,' ');
+  return 'Hours: '+(one.length>95?one.slice(0,92).trim()+'…':one);
+}
+function factList(r){
+  const f=[];
+  if(r.access==='Fully Accessible') f.push(['wheel','Wheelchair accessible']);
+  else if(r.access==='Partially Accessible'||r.access==='Limited Accessibility') f.push(['wheel','Partly accessible']);
+  else if(r.access==='Not Accessible') f.push(['wheel','Not wheelchair accessible',true]);
+  else f.push(['wheel','Accessibility information unavailable']);
+  if(/^yes/i.test(r.changing)) f.push(['baby','Changing station']);
+  if(/all gender/i.test(r.room)) f.push(['people',/multi-stall w\/m/i.test(r.room)?"All-gender, women's and men's":'All-gender']);
+  else if(/w\/m/i.test(r.room)) f.push(['people',"Women's and men's"]);
+  if(r.free) f.push(['check','Free to use']);
+  return el('ul',{class:'facts'},f.map(x=>el('li',{class:x[2]?'no':null},icon(x[0]),x[1])));
+}
+function heart(r,withText){
+  const on=saved.has(r.id);
+  return el('button',{class:withText?'btn heart':'iconbtn heart',type:'button','data-heart':r.id,'aria-pressed':on,'aria-label':withText?null:'Save '+r.name,on:{click:()=>toggleSave(r)}},icon('heart'),withText&&el('span',{'data-t':''},on?'Saved':'Save'));
+}
+function card(x){
+  const r=x.r,best=r.id===state.bestId;
+  return el('li',{class:'card'+(best?' best':'')+(r.id===state.picked?' sel':''),'data-id':r.id},
+    best&&el('p',{class:'best-tag'},icon('pin'),state.bestNote),
+    el('div',{class:'top'},
+      el('div',null,el('h3',null,r.name),el('p',{class:'where'},x.d!==null&&el('strong',null,distanceText(x.d)),x.d!==null&&' away, ',x.d!==null?whereText(r).replace(/^./,c=>c.toLowerCase()):whereText(r)),r.place&&el('p',{class:'where'},r.place)),
+      heart(r)),
+    statusPill(x.s),
+    hoursLine(r)&&el('p',{class:'hoursline'},hoursLine(r)),
+    r.warning&&el('p',{class:'warn'},icon(/key/i.test(r.warning)?'key':'alert'),r.warning),
+    factList(r),
+    el('div',{class:'acts'},
+      el('a',{class:'btn primary',href:mapsUrl(r),target:'_blank',rel:'noopener','aria-label':'Walking directions to '+r.name+' in Google Maps'},icon('walk'),'Directions'),
+      el('button',{class:'btn',type:'button','data-details':r.id,'aria-label':'View details for '+r.name,on:{click:()=>select(r.id,{from:'card'})}},'View details'),
+      el('button',{class:'iconbtn boxed',type:'button','aria-label':'Share '+r.name,on:{click:()=>share(r)}},icon('share')))
+  );
+}
+function heading(){
+  const n=state.results.length,o=state.origin;
+  let title=plural(n),sub='Across all five boroughs';
+  if(state.savedOnly){title=savedCount()===1?'1 saved place':savedCount()+' saved places';sub='Stored only in this browser';}
+  if(o){sub=(o.kind==='user'?'Closest to you first':o.kind==='spot'?'Closest to your spot first':'Closest to '+o.name+' first');}
+  $('rules').textContent='Hours are based on published schedules. Actual availability may vary.'+(o?' Distances are approximate straight lines.':'');
+  if(state.area) sub='In this map area'+(o&&o.kind==='user'?', closest to you first':'');
+  else if(state.text&&!o) sub='Matching “'+$('q').value.trim()+'”';
+  else if(!o&&state.boros.size&&!state.savedOnly) sub='In '+[...state.boros].map(b=>b==='X'?'the Bronx':BOROUGHS[b]).join(', ');
+  $('resTitle').textContent=title;$('resSub').textContent=sub;$('resSub').title=sub;
+  const changed=filterCount()||state.text||state.area||state.savedOnly||(o&&o.kind==='place');
+  $('btnReset').hidden=!changed||(state.savedOnly&&!n);$('btnReset').textContent=state.savedOnly?'Show all restrooms':'Reset search and filters';
+  $('btnClearSaved').hidden=!(state.savedOnly&&savedCount());
+  $('live').textContent=title+'. '+sub;
+}
+function renderList(){
+  const ul=$('list'),empty=$('empty');
+  ul.replaceChildren(...state.results.slice(0,state.shown).map(card));
+  $('btnMore').hidden=state.results.length<=state.shown;
+  empty.hidden=state.results.length>0;empty.replaceChildren();
+  if(!state.results.length) empty.append(...emptyState());
+  heading();
+}
+function emptyState(){
+  const box=(ic,h,p,...acts)=>[el('div',{class:'ring'},icon(ic)),el('h3',null,h),el('p',null,p),el('div',{class:'acts'},acts)];
+  const btn=(t,fn,main)=>el('button',{class:'btn'+(main?' primary':''),type:'button',on:{click:fn}},t);
+  if(state.failed) return box('alert','The restroom list did not load','Check your internet connection, then try again.',btn('Try again',()=>location.reload(),true),el('a',{class:'btn',href:SITE.source,target:'_blank',rel:'noopener'},'Open the city’s list'));
+  if(state.savedOnly&&!savedCount()) return box('heart','No saved places yet','Tap the heart on any restroom to keep it here for next time.',btn('Browse restrooms',()=>toggleSavedView(false),true));
+  if(state.area) return box('map','Nothing matches in this area','Move the map or widen the search.',btn('Search the whole city',()=>{state.area=null;refresh();},true),btn('Reset everything',resetAll));
+  return box('search','No restrooms match',state.text?'Check the spelling, or try a neighborhood, ZIP code or park name.':'Try turning off a filter.',filterCount()?btn('Reset filters',resetFilters,true):null,btn('Reset search and filters',resetAll,!filterCount()));
+}
+function resetFilters(){state.filters.clear();state.boros.clear();state.types.clear();refresh();}
+function toggleSavedView(on){
+  state.savedOnly=on;$('btnSaved').setAttribute('aria-pressed',on);
+  if(on){state.area=null;state.text='';$('q').value='';$('qClear').hidden=true;}
+  closeDetails(true);refresh();
+  if(on){if(!wide.matches) setSheet('half');frameResults();}
+}
+
+/* ==========================================================================
+   G. DETAILS PANEL
+   ========================================================================== */
+function select(id,opt){
+  opt=opt||{};
+  const r=state.byId.get(id); if(!r) return;
+  if(opt.from==='card') state.opener=id; else if(opt.from) state.opener=null;
+  state.picked=id;
+  renderDetails(r);
+  app.classList.add('has-details');$('details').hidden=false;
+  if(!wide.matches&&opt.from!=='link') setView('map');
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
+  if(wide.matches&&opt.from==='map'){const c=document.querySelector('.card[data-id="'+CSS.escape(id)+'"]');if(c) c.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'});}
+  try{history.replaceState(null,'',shareUrl(r));}catch(e){}
+  drawPicked();resizeMap();showPicked(r);
+  if(opt.from!=='link') $('dName').focus({preventScroll:true});
+}
+function closeDetails(quiet){
+  if(!state.picked) return;
+  const id=state.opener;state.picked=null;state.opener=null;
+  app.classList.remove('has-details');$('details').hidden=true;$('details').replaceChildren();
+  document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  drawPicked();resizeMap();
+  if(!quiet){const b=id&&document.querySelector('[data-details="'+CSS.escape(id)+'"]');if(b) b.focus();else $('scroll').focus({preventScroll:true});}
+}
+function renderDetails(r){
+  const box=$('details'),t=state.now,s=statusOf(r,t),na='Information unavailable',hol=holidayName(t);
+  const d=state.origin?feetBetween(state.origin,r):null,o=state.origin;
+  const yes=v=>!v?na:/^yes$/i.test(v)?'Yes':v.replace(/^Yes, in/i,'Yes, in the').replace(/restroom only$/i,'restroom only');
+  const kv=(k,v)=>el('div',null,el('dt',null,k),el('dd',{class:v===na?'na':null},v));
+  const rows=weekRows(r.hours);
+  const url=/^https?:\/\/\S+$/i.test(r.hours)?r.hours:'';
+  const hours=rows?el('table',{class:'week'},el('tbody',null,rows.map((x,i)=>el('tr',{class:i===t.dow?'today':null},el('th',{scope:'row'},x[0]),el('td',null,/closed/i.test(x[1])?'Closed':x[1])))))
+    :url?el('p',{class:'pub'},'The city lists a web page instead of hours: ',el('a',{href:url,target:'_blank',rel:'noopener'},'see hours'))
+    :el('p',{class:'pub'},r.hours||'The city has not published hours for this restroom.');
+  const typo=r.plan.kind==='sched'&&r.plan.variants.some(v=>v.days.some(x=>x.bad));
+  const seasonText={'Year Round':'Year-round','Seasonal':'Seasonal, may close for part of the year','Future':'Planned, not open yet'}[r.season]||na;
+  const accessText={'Fully Accessible':'Fully accessible','Partially Accessible':'Partially accessible','Limited Accessibility':'Limited accessibility','Not Accessible':'Not accessible'}[r.access]||r.access||na;
+  const official=r.web&&/^https?:/i.test(r.web)?r.web:'';
+  box.replaceChildren(
+    el('div',{class:'dhead'},
+      el('div',null,el('h2',{id:'dName',tabindex:'-1'},r.name),el('p',null,whereText(r)),
+        d!==null&&el('p',null,el('strong',null,distanceText(d)),o.kind==='user'?' away in a straight line':o.kind==='spot'?' from your spot in a straight line':' from '+o.name+' in a straight line')),
+      el('button',{class:'iconbtn',type:'button',id:'dClose','aria-label':'Close details',on:{click:()=>closeDetails()}},icon('x'))),
+    el('div',{class:'dbody'},
+      statusPill(s),s.more&&el('p',{class:'fine'},s.more),
+      r.warning&&el('p',{class:'warn'},icon(/key/i.test(r.warning)?'key':'alert'),r.warning),
+      r.place&&el('p',{style:'margin-top:10px'},r.place),
+      el('div',{class:'dacts'},
+        el('a',{class:'btn primary',href:mapsUrl(r),target:'_blank',rel:'noopener'},icon('walk'),'Google Maps'),
+        el('a',{class:'btn',href:appleUrl(r),target:'_blank',rel:'noopener'},icon('walk'),'Apple Maps'),
+        heart(r,true),
+        el('button',{class:'btn',type:'button',on:{click:()=>share(r)}},icon('share'),'Share')),
+      el('h3',null,'Published hours'),hours,
+      typo&&el('p',{class:'warn'},icon('alert'),'Some of these times look like a typing mistake in the city’s list. Check before you go.'),
+      hol&&el('p',{class:'warn'},icon('sun'),'Today is '+hol+'. Holiday hours may be different.'),
+      el('p',{class:'fine'},'Hours are based on published schedules. Actual availability may vary.'),
+      el('h3',null,'Details'),
+      el('dl',{class:'kv'},
+        kv('Accessibility',accessText),kv('Changing station',yes(r.changing)),
+        kv('Restroom type',ROOMS[r.room]||r.room||na),kv('Menstrual products',yes(r.menstrual)),
+        kv('Season',seasonText),kv('City status',r.status||na),
+        kv('Operated by',OPERATORS[r.operator]||r.operator||na),
+        r.note&&kv('City notes',r.note),
+        official&&kv('Official page',el('a',{href:official,target:'_blank',rel:'noopener'},'Visit website')),
+        kv('Source',el('a',{href:SITE.source,target:'_blank',rel:'noopener'},'NYC Open Data')))));
+}
+
+/* ---------- Sharing ---------- */
+function shareUrl(r){return location.origin==='null'||location.protocol==='file:'?location.pathname+'?r='+r.id:location.origin+location.pathname+'?r='+r.id;}
+async function share(r){
+  const url=shareUrl(r),data={title:r.name+' | GottaGo NYC',text:'Public restroom: '+r.name+', '+whereText(r),url};
+  if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e&&e.name==='AbortError') return;}}
+  try{await navigator.clipboard.writeText(url);toast('Link copied');}
+  catch(e){$('copyBox').value=url;openDialog('dlgCopy');$('copyBox').focus();$('copyBox').select();}
+}
+
+/* ==========================================================================
+   H. MAP (Leaflet with OpenStreetMap)
+   ========================================================================== */
+const CDNS=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'];
+const LIBS={
+  leafletCss:['leaflet@1.9.4/dist/leaflet.css','sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'],
+  leaflet:['leaflet@1.9.4/dist/leaflet.js','sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'],
+  clusterCss:['leaflet.markercluster@1.5.3/dist/MarkerCluster.css','sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV'],
+  cluster:['leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js','sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr']
+};
+function loadLib(key,n){
+  n=n||0; const [path,hash]=LIBS[key],css=/\.css$/.test(path);
+  return new Promise((ok,no)=>{
+    const t=css?el('link',{rel:'stylesheet',href:CDNS[n]+path}):el('script',{src:CDNS[n]+path});
+    t.integrity=hash;t.crossOrigin='anonymous';
+    t.onload=ok;t.onerror=()=>{t.remove();n+1<CDNS.length?loadLib(key,n+1).then(ok,no):no(new Error(key));};
+    css?document.head.insertBefore(t,document.head.querySelector('style')):document.head.append(t);
+  });
+}
+let map=null,layer=null,pickedMark=null,meLayer=null,quietUntil=0,tileOk=false,drawn='',marks=new Map(),lifted=null;
+const clockMs=()=>performance.now(),quiet=ms=>{quietUntil=Math.max(quietUntil,clockMs()+ms);};
+async function startMap(){
+  try{
+    await Promise.all([loadLib('leafletCss'),loadLib('leaflet')]);
+    await Promise.all([loadLib('clusterCss'),loadLib('cluster')]).catch(()=>{});
+  }catch(e){mapProblem('The map could not load. The list, search and directions still work.');return;}
+  const anim=!calm.matches;
+  map=L.map('map',{zoomControl:false,minZoom:9,maxZoom:19,maxBounds:[[40.15,-74.85],[41.25,-73.10]],maxBoundsViscosity:.7,zoomAnimation:anim,fadeAnimation:anim,markerZoomAnimation:anim});
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  L.control.zoom({position:'topright'}).addTo(map);
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+  let bad=0;
+  tiles.on('tileload',()=>{tileOk=true;bad=0;$('mapmsg').hidden=true;});
+  tiles.on('tileerror',()=>{if(++bad>=4) mapProblem(tileOk?'Some of the map background is not loading. Markers, list and directions still work.':'The map background is not loading. Markers, list and directions still work.');});
+  tiles.addTo(map);
+  layer=L.markerClusterGroup?L.markerClusterGroup({maxClusterRadius:z=>z>=15?28:z<=10?58:52,showCoverageOnHover:false,spiderfyOnMaxZoom:true,animate:anim,
+    iconCreateFunction:c=>{const n=c.getChildCount(),k=n<10?'':n<50?' m':' l',px=n<10?46:n<50?48:54;return L.divIcon({html:'<span aria-hidden="true">'+n+'</span>',className:'cl'+k,iconSize:[px,px]});}}):L.layerGroup();
+  layer.addTo(map);
+  if(layer.on) layer.on('animationend',labelClusters);
+  map.on('moveend',()=>{
+    labelClusters();
+    if(clockMs()>quietUntil&&state.ready) $('btnArea').hidden=!!state.picking;
+  });
+  map.on('click',e=>{if(state.picking) useSpot(e.latlng);});
+  frameCity(true);
+  if('ResizeObserver' in window) new ResizeObserver(()=>resizeMap()).observe($('mapwrap')); else window.addEventListener('resize',resizeMap);
+  drawMarkers();drawOrigin();drawPicked();
+  if(state.picked) showPicked(state.byId.get(state.picked)); else if(state.origin) frameOrigin();
+}
+function mapProblem(text){const m=$('mapmsg');m.textContent=text;m.hidden=false;if(!map) ['btnCenter','btnArea'].forEach(i=>{$(i).hidden=true;});}
+function labelClusters(){
+  document.querySelectorAll('#map .cl').forEach(n=>{n.setAttribute('role','button');n.setAttribute('aria-label',n.textContent+' restrooms here, zoom in');});
+}
+/* Run a map movement made by the site itself, so it does not trigger "Search this area". */
+function glide(fn){
+  if(!map) return; $('btnArea').hidden=true;
+  quiet(calm.matches?120:900); fn();
+}
+function resizeMap(){ if(map&&$('mapwrap').offsetWidth) {quiet(250);map.invalidateSize({pan:false,animate:false});} }
+function frameCity(first){ if(!map) return; if(first){quiet(400);map.fitBounds(SITE.nyc,{animate:false});} else glide(()=>map.fitBounds(SITE.nyc)); }
+function frameResults(){
+  if(!map||!state.results.length) return;
+  glide(()=>map.fitBounds(state.results.map(x=>[x.r.lat,x.r.lng]),{padding:[46,46],maxZoom:16}));
+}
+function frameOrigin(){
+  const o=state.origin; if(!map||!o) return;
+  if(o.kind==='place'){glide(()=>map.setView([o.lat,o.lng],o.zoom||15));return;}
+  const pts=[[o.lat,o.lng]];
+  state.results.filter(x=>x.d<8000).slice(0,3).forEach(x=>pts.push([x.r.lat,x.r.lng]));
+  glide(()=>pts.length>1?map.fitBounds(pts,{padding:[54,54],maxZoom:17}):map.setView(pts[0],15));
+}
+function showPicked(r){
+  if(!map||!r) return;
+  const z=Math.max(map.getZoom(),16),p=map.project([r.lat,r.lng],z);
+  if(wide.matches&&map.getSize().x>700) p.x-=200;     /* leave room for the details panel */
+  else p.y-=22;
+  glide(()=>map.setView(map.unproject(p,z),z));
+}
+const markIcon={};
+function iconFor(key){
+  return markIcon[key]||(markIcon[key]=L.divIcon({className:'mk '+key,iconSize:[40,40],html:'<span><svg class="ic" aria-hidden="true"><use href="#i-'+STATUS_ICON[key]+'"/></svg></span>'}));
+}
+function drawMarkers(){
+  if(!map||!state.ready) return;
+  const sig=state.results.map(x=>x.r.id+x.s.key).sort().join('|'); if(sig===drawn) return; drawn=sig;
+  layer.clearLayers();marks.clear();lifted=null;
+  const ms=state.results.map(x=>{
+    const m=L.marker([x.r.lat,x.r.lng],{icon:iconFor(x.s.key),alt:x.r.name+', '+x.s.label,title:x.r.name,keyboard:true});
+    m.on('add',()=>{const n=m.getElement();if(n) n.setAttribute('aria-label',x.r.name+', '+x.s.label);});
+    m.on('click',()=>select(x.r.id,{from:'map'})); marks.set(x.r.id,m); return m;
+  });
+  layer.addLayers?layer.addLayers(ms):ms.forEach(m=>layer.addLayer(m));
+  liftPicked();labelClusters();
+}
+/* The selected place shows as a large pin, so its small marker is taken off the map meanwhile. */
+function liftPicked(){
+  if(lifted){layer.addLayer(lifted);lifted=null;}
+  const m=marks.get(state.picked); if(m){layer.removeLayer(m);lifted=m;}
+}
+function drawPicked(){
+  if(!map) return;
+  liftPicked();
+  if(pickedMark){map.removeLayer(pickedMark);pickedMark=null;}
+  const r=state.byId.get(state.picked); if(!r) return;
+  const s=statusOf(r,state.now);
+  pickedMark=L.marker([r.lat,r.lng],{zIndexOffset:2000,keyboard:false,alt:'',icon:L.divIcon({className:'selpin',iconSize:[46,54],iconAnchor:[23,52],popupAnchor:[0,-48],
+    html:'<svg viewBox="0 0 36 42" aria-hidden="true"><path d="M18 1.5C9 1.5 2 8.3 2 17.1 2 28.3 18 40.5 18 40.5s16-12.2 16-23.4C34 8.3 27 1.5 18 1.5z" fill="#145C4B" stroke="#FFD473" stroke-width="2.6"/><path d="M17.5 9.2a7.3 7.3 0 1 0 0 14.6h.8v4.4l2-1.3 2.2 1.3 2.3-1.3V16.5a7.3 7.3 0 0 0-7.3-7.3z" fill="#fff"/><circle cx="17.5" cy="16.5" r="2.7" fill="#FFD473"/></svg>'})});
+  pickedMark.bindPopup(el('div',null,el('b',null,r.name),s.label),{closeButton:false,autoPan:false,autoClose:false,closeOnClick:false});
+  pickedMark.addTo(map).openPopup();
+}
+function drawOrigin(){
+  if(!map) return;
+  if(meLayer){map.removeLayer(meLayer);meLayer=null;}
+  const o=state.origin; if(!o||o.kind==='place') return;
+  meLayer=L.layerGroup();
+  if(o.kind==='user'){
+    if(o.acc>25&&o.acc<3000) L.circle([o.lat,o.lng],{radius:o.acc,color:'#1D6FE0',weight:1.5,opacity:.5,fillColor:'#1D6FE0',fillOpacity:.1,interactive:false}).addTo(meLayer);
+    L.marker([o.lat,o.lng],{interactive:false,keyboard:false,zIndexOffset:1500,icon:L.divIcon({className:'me',iconSize:[32,32],html:'<span></span>'})}).addTo(meLayer);
+  }else L.marker([o.lat,o.lng],{interactive:false,keyboard:false,zIndexOffset:1500,icon:L.divIcon({className:'spot',iconSize:[30,38],iconAnchor:[15,36],html:'<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1.5a13 13 0 0 0-13 13C2 24 15 36 15 36s13-12 13-21.5a13 13 0 0 0-13-13z" fill="#1D6FE0" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14.5" r="4.5" fill="#fff"/></svg>'})}).addTo(meLayer);
+  meLayer.addTo(map);
+}
+function searchArea(){
+  if(!map) return; const b=map.getBounds();
+  state.area=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()];
+  state.text='';$('q').value='';$('qClear').hidden=true;
+  if(!state.origin||state.origin.kind==='place'){state.origin=null;}
+  $('btnArea').hidden=true;closeDetails(true);refresh();
+}
+
+/* ==========================================================================
+   I. YOUR LOCATION (asked for only when you tap the button)
+   ========================================================================== */
+function busy(on){
+  const b=$('btnNear');b.setAttribute('aria-busy',on);
+  $('nearIcon').replaceChildren(on?el('span',{class:'spin','aria-hidden':'true'}):icon('locate'));
+  $('nearText').textContent=on?'Finding your location…':'Find a restroom near me';
+}
+function getPosition(opts){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,opts));}
+let locating=false;
+async function locate(){
+  if(locating) return;
+  hideSuggest();stopPicking();
+  if(!('geolocation' in navigator)||!window.isSecureContext){locationProblem('This browser cannot share a location here','Search a neighborhood or ZIP code, or choose your spot on the map.',false);return;}
+  locating=true;busy(true);hideNotice();
+  try{
+    let p;
+    try{p=await getPosition({enableHighAccuracy:true,timeout:12000,maximumAge:30000});}
+    catch(e){if(e.code===1) throw e;p=await getPosition({enableHighAccuracy:false,timeout:10000,maximumAge:120000});}
+    const o={kind:'user',lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0};
+    if(!boroughOf(o.lat,o.lng)){
+      notice('info','You seem to be outside New York City','GottaGo covers the five boroughs. You can still search a neighborhood or browse the map to plan ahead.',[['Choose a spot on the map',startPicking]]);
+      return;
+    }
+    setOrigin(o);
+    if(o.acc>800) notice('info','Your location is only approximate','It could be off by about '+(o.acc/1609<1?'half a mile or more':Math.round(o.acc/1609)+' mi')+'. For better results, choose your spot on the map.',[['Choose my spot',startPicking]]);
+  }catch(e){
+    if(e&&e.code===1) locationProblem('Location is turned off for this site','You can still search or browse. To use your location, allow it in your browser’s site settings, then try again.',true);
+    else if(e&&e.code===3) locationProblem('Finding your location took too long','Try again near a window, or choose your spot on the map.',true);
+    else locationProblem('Your location is not available right now','Try again, or choose your spot on the map.',true);
+  }finally{locating=false;busy(false);}
+}
+function locationProblem(title,text,retry){
+  const acts=[]; if(retry) acts.push(['Try again',locate]); if(map) acts.push(['Choose my spot on the map',startPicking]);
+  notice('alert',title,text,acts);
+}
+function setOrigin(o){
+  state.origin=o;state.area=null;state.text='';state.savedOnly=false;$('btnSaved').setAttribute('aria-pressed','false');
+  if(o.kind!=='place'){dropSearchBoro();$('q').value='';$('qClear').hidden=true;}
+  closeDetails(true);
+  if(!wide.matches&&app.dataset.sheet==='peek') setSheet('half');
+  refresh();drawOrigin();frameOrigin();
+}
+function startPicking(){
+  if(!map) return; hideNotice();closeDetails(true);setView('map');setSheet('peek');
+  state.picking=true;app.classList.add('picking');$('pickbar').hidden=false;$('pickText').textContent='Tap the map where you are';$('btnArea').hidden=true;$('pickCancel').focus();
+}
+function stopPicking(){if(!state.picking) return;state.picking=false;app.classList.remove('picking');$('pickbar').hidden=true;if(!wide.matches) setSheet('half');}
+function useSpot(ll){
+  if(!boroughOf(ll.lat,ll.lng)){toast('Choose a spot inside New York City');return;}
+  if(map.getZoom()<13){glide(()=>map.setView(ll,15));$('pickText').textContent='Now tap your exact spot';return;}
+  stopPicking();setOrigin({kind:'spot',lat:ll.lat,lng:ll.lng});
+}
+function recenter(){ if(state.origin&&state.origin.kind==='user') frameOrigin(); else locate(); }
+
+/* ==========================================================================
+   J. SEARCH BOX
+   ========================================================================== */
+let options=[],active=-1;
+function suggestFor(q){
+  const n=fold(q); if(!n||!state.ready) return {places:[],rooms:[]};
+  const places=findPlaces(q).slice(0,5);
+  const starts=r=>fold(r.name).startsWith(n)?0:1;
+  const rooms=/^\d{5}$/.test(n)?[]:state.all.filter(r=>matches(r.words,n)).sort((a,b)=>starts(a)-starts(b)||a.name.localeCompare(b.name)).slice(0,5);
+  return {places,rooms};
+}
+function showSuggest(){
+  const q=$('q').value,box=$('suggest');$('qClear').hidden=!q;
+  const {places,rooms}=suggestFor(q);options=[];active=-1;
+  if(!fold(q)||!state.ready){hideSuggest();return;}
+  const kids=[];
+  const add=(ic,title,sub,go)=>{const i=options.length;options.push(go);kids.push(el('div',{role:'option',id:'opt'+i,'aria-selected':'false',on:{mousedown:e=>e.preventDefault(),click:()=>choose(i)}},icon(ic),el('span',null,el('b',null,title),el('small',null,sub))));};
+  if(places.length){kids.push(el('div',{class:'grp',role:'presentation'},'Places'));places.forEach(p=>add('pin',p.name,p.sub,()=>goPlace(p)));}
+  if(rooms.length){kids.push(el('div',{class:'grp',role:'presentation'},'Restrooms'));rooms.forEach(r=>add((TYPES[r.type]||['','i-pin'])[1].slice(2),r.name,whereText(r),()=>{$('q').value=r.name;$('qClear').hidden=false;select(r.id,{from:'search'});}));}
+  if(!options.length) kids.push(el('div',{class:'grp',role:'presentation',style:'padding:14px 10px'},/^\d+$/.test(fold(q))?'No NYC ZIP code starts with “'+q.trim()+'”.':'No matches for “'+q.trim()+'”. Try a neighborhood, ZIP code or park. Street addresses are not in the city’s list.'));
+  box.replaceChildren(...kids);box.hidden=false;box.scrollTop=0;$('q').setAttribute('aria-expanded','true');$('q').removeAttribute('aria-activedescendant');
+  $('live').textContent=options.length?options.length+' suggestions':'No matches';
+}
+function hideSuggest(){$('suggest').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant');active=-1;}
+function moveActive(step){
+  if($('suggest').hidden){showSuggest();if(!options.length) return;}
+  if(!options.length) return;
+  active=(active+step+options.length+(active<0&&step<0?1:0))%options.length;
+  $('suggest').querySelectorAll('[role=option]').forEach((n,i)=>{n.setAttribute('aria-selected',i===active);if(i===active) n.scrollIntoView({block:'nearest'});});
+  $('q').setAttribute('aria-activedescendant','opt'+active);
+}
+function choose(i){const go=options[i];hideSuggest();$('q').blur();if(go) go();}
+/* A borough picked through search acts as a filter only until the next search. */
+function dropSearchBoro(){if(state.searchBoro){state.boros.clear();state.searchBoro=false;return true;}return false;}
+function goPlace(p){
+  dropSearchBoro();
+  hideNotice();stopPicking();
+  $('q').value=p.name;$('qClear').hidden=false;
+  if(p.kind==='boro'){
+    state.origin=state.origin&&state.origin.kind!=='place'?state.origin:null;
+    state.boros.clear();state.boros.add(p.boro);state.searchBoro=true;state.text='';state.area=null;state.savedOnly=false;$('btnSaved').setAttribute('aria-pressed','false');
+    closeDetails(true);refresh();
+    const pts=SHAPES.find(s=>s.k===p.boro).rings.flat();if(map) glide(()=>map.fitBounds(pts));
+    return;
+  }
+  setOrigin({kind:'place',name:p.name,lat:p.lat,lng:p.lng,zoom:p.kind==='mark'?16:14});
+}
+function submitSearch(){
+  const q=$('q').value.trim(); if(!q){resetAll();return;}
+  if(!state.ready) return;
+  if(active>=0){choose(active);return;}
+  const n=fold(q),top=findPlaces(q)[0];
+  hideSuggest();$('q').blur();
+  if(top&&(top.words===n||top.words.startsWith(n))){goPlace(top);return;}
+  dropSearchBoro();state.text=n;state.area=null;state.savedOnly=false;if(state.origin&&state.origin.kind==='place') state.origin=null;
+  closeDetails(true);refresh();if(state.results.length) frameResults(); else if(!wide.matches) setSheet('half');
+}
+function clearSearch(){
+  const had=dropSearchBoro()||state.text||(state.origin&&state.origin.kind==='place');
+  $('q').value='';$('qClear').hidden=true;hideSuggest();state.text='';
+  if(state.origin&&state.origin.kind==='place') state.origin=null;
+  if(had) refresh(); $('q').focus();
+}
+
+/* ==========================================================================
+   K. MESSAGES, DIALOGS AND THE SLIDING PANEL
+   ========================================================================== */
+function notice(ic,title,text,acts){
+  const n=$('notice');
+  n.replaceChildren(icon(ic),el('div',{class:'body'},el('b',null,title),text,acts&&acts.length?el('div',{class:'acts'},acts.map(a=>el('button',{class:'btn',type:'button',on:{click:a[1]}},a[0]))):null),el('button',{class:'iconbtn',type:'button','aria-label':'Dismiss message',on:{click:hideNotice}},icon('x')));
+  n.hidden=false;resizeMap();
+}
+function hideNotice(){$('notice').hidden=true;resizeMap();}
+let toastTimer; function toast(t){const n=$('toast');n.textContent=t;n.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('on'),2600);}
+let lastFocus=null;
+function openDialog(id){const d=$(id);lastFocus=document.activeElement;hideSuggest();if(d.showModal) d.showModal();else d.setAttribute('open','');}
+function closeDialog(d){if(d.close) d.close();else{d.removeAttribute('open');if(lastFocus) lastFocus.focus();}}
+function setSheet(s){
+  app.dataset.sheet=s;$('grab').setAttribute('aria-expanded',s!=='peek');
+  $('scroll').inert=s==='peek'&&!wide.matches&&app.dataset.view==='map';
+}
+function setView(v){
+  app.dataset.view=v;$('viewMap').setAttribute('aria-pressed',v==='map');$('viewList').setAttribute('aria-pressed',v==='list');
+  setSheet(v==='map'&&app.dataset.sheet==='peek'?'peek':'half');resizeMap();
+}
+/* Drag the panel up or down, or tap the handle. */
+function dragSheet(){
+  let y0=null,id=null,moved=false; const zone=[$('grab'),$('sheethead')];
+  zone.forEach(z=>{
+    z.addEventListener('pointerdown',e=>{if(wide.matches||e.target.closest('.seg')) return;y0=e.clientY;id=e.pointerId;moved=false;});
+    z.addEventListener('pointermove',e=>{if(y0!==null&&e.pointerId===id&&Math.abs(e.clientY-y0)>10&&!moved){moved=true;try{z.setPointerCapture(id);}catch(x){}}});
+    z.addEventListener('pointerup',e=>{
+      if(y0===null) return;const dy=e.clientY-y0;y0=null;if(!moved) return;
+      if(app.dataset.view==='list'){if(dy>40) setView('map');}
+      else if(dy>30) setSheet('peek');
+      else if(dy<-30) app.dataset.sheet==='peek'?setSheet('half'):setView('list');
+    });
+    z.addEventListener('pointercancel',()=>{y0=null;});
+  });
+  $('grab').addEventListener('click',()=>{if(moved){moved=false;return;}setSheet(app.dataset.sheet==='peek'?'half':'peek');});
+}
+
+/* ==========================================================================
+   L. LOADING THE DATA
+   ========================================================================== */
+async function getText(url,ms,opts){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,Object.assign({signal:c.signal},opts));if(!r.ok) throw new Error('HTTP '+r.status);return await r.text();}
+  finally{clearTimeout(t);}
+}
+/* Accept a list only if it really looks like the restroom data. */
+function usable(rows,least){
+  if(!Array.isArray(rows)||rows.length<least||!rows[0]||typeof rows[0]!=='object') return null;
+  const list=buildList(rows); return list.length>=Math.max(1,least,rows.length*.8)?list:null;
+}
+function adopt(list,when,how){
+  state.all=list;state.byId=new Map(list.map(r=>[r.id,r]));state.ready=true;state.failed=false;
+  tidySaved();paintSaved();
+  const d=when&&!isNaN(new Date(when))?new Date(when).toLocaleDateString('en-US',{timeZone:'America/New_York',year:'numeric',month:'long',day:'numeric'}):'';
+  $('fresh').replaceChildren('Data from ',el('a',{href:SITE.source,target:'_blank',rel:'noopener'},'NYC Open Data'),d?', last updated by the city on '+d+'.':'.');
+  $('freshLong').textContent=(d?'The city last updated this list on '+d+'. ':'')+how;
+}
+async function loadData(){
+  let list=null;
+  try{
+    const rows=parseCSV(await getText(SITE.csv,20000,{cache:'no-cache'}));
+    if(rows[0]&&'facility_name' in rows[0]&&'latitude' in rows[0]) list=usable(rows,50);
+  }catch(e){}
+  if(list) adopt(list,SITE.csvCityDate,'This site’s copy was downloaded on '+SITE.csvSaved+'.');
+  else{
+    try{const up=await fetchOnline();adopt(up.list,up.when,'This copy came straight from the city just now.');}
+    catch(e){state.failed=true;$('list').replaceChildren();const m=$('empty');m.hidden=false;m.replaceChildren(...emptyState());$('resTitle').textContent='List unavailable';$('resSub').textContent='The restroom data did not load';return;}
+  }
+  refresh();openShared();
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));
+  if(list) idle(()=>checkForUpdate().catch(()=>{}));
+}
+async function cityDate(){
+  const j=JSON.parse(await getText(SITE.api+'?$select=max(:updated_at)%20as%20d',10000));
+  const d=new Date(j[0].d); if(isNaN(d)) throw new Error('date'); return d.toISOString();
+}
+async function fetchOnline(least){
+  const f='facility_name,location_type,operator,status,open,hours_of_operation,accessibility,restroom_type,changing_stations,menstrual_friendly,additional_notes,website,latitude,longitude';
+  const when=await cityDate().catch(()=>null);
+  const rows=JSON.parse(await getText(SITE.api+'?$select='+f+'&$order=:id&$limit=20000',25000));
+  const list=usable(rows,least||50); if(!list) throw new Error('data'); return {list,when,rows};
+}
+/* Quietly asks the city, at most twice a day, whether the list has changed.
+   The full list is downloaded only when the city's copy is newer than ours. */
+async function checkForUpdate(){
+  const KEY='gottago.city.v1',cache=store.read(KEY)||{},base=new Date(SITE.csvCityDate).getTime(),least=Math.floor(state.all.length*.7);
+  const use=(rows,when,at)=>{
+    const list=usable(rows,least);if(!list) return false;
+    const keep=state.picked;adopt(list,when,'A newer list was fetched from the city on '+new Date(at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+'.');
+    refresh({keepShown:true});
+    if(keep){const id=resolveId(keep);if(id){state.picked=id;renderDetails(state.byId.get(id));drawPicked();}else closeDetails(true);}
+    return true;
+  };
+  if(cache.rows&&new Date(cache.when).getTime()>base+6e4) use(cache.rows,cache.when,cache.at);
+  if(cache.checked&&Date.now()-cache.checked<432e5&&Date.now()>=cache.checked) return;
+  const when=await cityDate(),have=Math.max(base,cache.rows?new Date(cache.when).getTime()||0:0);
+  if(new Date(when).getTime()<=have+6e4){store.write(KEY,Object.assign(cache,{checked:Date.now()}));return;}
+  const up=await fetchOnline(least),at=Date.now();
+  if(use(up.rows,up.when||when,at)&&!store.write(KEY,{rows:up.rows,when:up.when||when,at,checked:at})) store.write(KEY,{checked:at});
+}
+function openShared(){
+  const want=new URLSearchParams(location.search).get('r'); if(!want) return;
+  const id=resolveId(want);
+  if(id) select(id,{from:'link'});
+  else notice('info','That shared restroom is no longer in the city’s list','You can search nearby or browse the map instead.');
+}
+
+/* ==========================================================================
+   M. START
+   ========================================================================== */
+function start(){
+  buildFilters();paintSaved();dragSheet();
+  $('legend').append(...[['open','Scheduled open'],['maybe','Not certain, check the hours'],['closed','Scheduled closed'],['out','Out of service or closed']].map(x=>el('li',null,el('span',{class:'mk '+x[0]},el('span',null,icon(STATUS_ICON[x[0]]))),x[1])));
+  const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
+  on('btnNear','click',()=>{if(state.ready) locate();});on('btnCenter','click',()=>{if(state.ready) recenter();});
+  on('btnArea','click',searchArea);on('pickCancel','click',stopPicking);
+  on('btnAbout','click',()=>openDialog('dlgAbout'));on('btnAbout2','click',()=>openDialog('dlgAbout'));
+  on('btnSaved','click',()=>{if(state.ready) toggleSavedView(!state.savedOnly);});
+  on('btnReset','click',resetAll);on('btnClearSaved','click',()=>openDialog('dlgClear'));
+  on('clearYes','click',()=>{saved.clear();persistSaved();paintSaved();closeDialog($('dlgClear'));refresh();toast('Saved places cleared');});
+  on('fReset','click',resetFilters);
+  on('btnMore','click',()=>{const n=state.shown;state.shown+=SITE.pageSize;renderList();const c=$('list').children[n];if(c){const b=c.querySelector('[data-details]');if(b) b.focus({preventScroll:true});}});
+  on('viewMap','click',()=>{closeDetails(true);setView('map');if(app.dataset.sheet==='peek') setSheet('half');});
+  on('viewList','click',()=>setView('list'));
+  on('q','input',showSuggest);on('q','focus',()=>{if($('q').value) showSuggest();});on('q','blur',()=>setTimeout(()=>{if(document.activeElement!==$('q')) hideSuggest();},120));
+  on('q','keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();moveActive(1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();moveActive(-1);}
+    else if(e.key==='Enter'){e.preventDefault();submitSearch();}
+    else if(e.key==='Escape'){if(!$('suggest').hidden){e.preventDefault();e.stopPropagation();hideSuggest();}else if($('q').value){e.preventDefault();e.stopPropagation();clearSearch();}}
+  });
+  on('qClear','click',clearSearch);
+  document.querySelectorAll('dialog').forEach(d=>{
+    d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')) closeDialog(d);});
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||document.querySelector('dialog[open]')) return;
+    if(state.picking) stopPicking(); else if(state.picked) closeDetails();
+  });
+  window.addEventListener('storage',e=>{if(e.key===SAVEKEY){saved=new Set(store.read(SAVEKEY)||[]);paintSaved();if(state.savedOnly) refresh({keepShown:true});}});
+  window.addEventListener('offline',()=>notice('alert','You are offline','The list still works. The map background and directions need a connection.'));
+  window.addEventListener('online',()=>{hideNotice();toast('Back online');});
+  const resetLayout=()=>{setSheet(app.dataset.sheet);resizeMap();};
+  wide.addEventListener?wide.addEventListener('change',resetLayout):wide.addListener(resetLayout);
+  $('sheet').addEventListener('transitionend',resizeMap);
+  /* Keep "Scheduled open" correct as time passes. */
+  const tick=()=>{
+    if(document.hidden||!state.ready) return; const was=state.now;state.now=nyNow(); if(was.min===state.now.min&&was.d===state.now.d) return;
+    const before=state.results.map(x=>x.r.id+x.s.label).join();compute();
+    if(before!==state.results.map(x=>x.r.id+x.s.label).join()&&!$('list').contains(document.activeElement)){const y=$('scroll').scrollTop;renderList();$('scroll').scrollTop=y;drawMarkers();paintFilters();}
+  };
+  setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
+  const hol=holidayName(state.now);
+  if(hol) notice('sun','Today is '+hol,'Hours may be different, especially at libraries and indoor spaces.');
+  startMap();loadData();
+}
+start();
+
+})();
+</script>
+</body>
+</html>
